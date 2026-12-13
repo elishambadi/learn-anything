@@ -24,13 +24,6 @@ const lesson: LessonRow = {
       },
     },
   ]),
-  closingJson: JSON.stringify({
-    kind: "summary",
-    heading: "Course Summary",
-    body_markdown: "Light becomes sugar.",
-  }),
-  comparisonJson: JSON.stringify({ title: "Inputs and outputs", columns: ["In", "Out"], rows: [["Light", "Glucose"]] }),
-  realWorldJson: JSON.stringify({ title: "A greenhouse", description: "Growers use light and carbon dioxide to increase yield.", link: null, code: null, try_this: "Look at a leaf in sunlight." }),
   contentMd: "# Photosynthesis\n\nPlants use light.",
   assignment: "Look at a leaf in sunlight.",
   completedAt: null,
@@ -77,9 +70,8 @@ describe("read serializers", () => {
     expect(payload.promise).toBe("A short summary.");
     expect(payload.sections).toHaveLength(1);
     expect(payload.sections[0].visual.kind).toBe("table");
-    expect(payload.closing?.heading).toBe("Course Summary");
     expect(payload.coreConcepts).toHaveLength(1);
-    expect(payload.realWorld?.title).toBe("A greenhouse");
+    expect(payload.assignment).toBe("Look at a leaf in sunlight.");
     expect(payload.questions).toHaveLength(1);
   });
 

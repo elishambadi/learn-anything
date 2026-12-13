@@ -7,6 +7,7 @@ import {
   type TopicRow,
 } from "@/db/schema";
 import { callWithRepair } from "@/ai/repair";
+import { normalizeLessonDraft } from "@/ai/normalize";
 import { lessonSchema, type AnalyzeResult } from "@/ai/schemas";
 import {
   LESSON_VERSION,
@@ -15,6 +16,7 @@ import {
 import type { CourseOutline, OutlineUnit } from "@/ai/prompts/context";
 import {
   isGroundingLintError,
+  isShapeLintError,
   isSoftLintError,
   lintLesson,
   resolveFocusConcepts,
@@ -73,35 +75,43 @@ export async function generateLesson(input: {
     purpose: "lesson",
     promptVersion: LESSON_VERSION,
     schema: lessonSchema,
+    preprocess: normalizeLessonDraft,
     system: prompt.system,
     user: prompt.user,
     mode: input.topic.mode,
-    maxTokens: 4000,
+    maxTokens: 7000,
     topicId: input.topic.id,
     jobId: input.jobId,
     check: (data) => {
-      const errors = lintLesson(data, {
+      const problems = lintLesson(data, {
         hasSequence: input.lesson.hasSequence,
         objectives,
         concepts: input.analysis.concepts ?? [],
       });
-      const hard = errors.filter((error) => !isSoftLintError(error));
-      const soft = errors.filter(isSoftLintError);
+      const soft = problems.filter(isSoftLintError);
       if (soft.length > 0) {
         console.warn(
           `Lesson "${input.lesson.title}" soft lint warnings: ${soft.join("; ")}`,
         );
       }
-      return hard;
+      // Style never costs a call. Shape and grounding both start a repair;
+      // grounding is allowed to stay after one pass because the lesson is
+      // still readable and the quiz item is the only casualty.
+      return problems.filter((error) => isShapeLintError(error) || isGroundingLintError(error));
+    },
+    stopWhen: (errors) => {
+      if (!errors.every(isGroundingLintError)) return false;
+      console.warn(
+        `Lesson "${input.lesson.title}" accepted with grounding warnings: ${errors.join("; ")}`,
+      );
+      return true;
     },
     maxRepairs: 3,
     allowRemaining: (errors) => {
-      const acceptable = errors.every(
-        (error) => isSoftLintError(error) || isGroundingLintError(error),
-      );
+      const acceptable = errors.every(isGroundingLintError);
       if (acceptable) {
         console.warn(
-          `Lesson "${input.lesson.title}" accepted with warnings: ${errors.join("; ")}`,
+          `Lesson "${input.lesson.title}" accepted with grounding warnings: ${errors.join("; ")}`,
         );
       }
       return acceptable;
@@ -136,9 +146,6 @@ export async function generateLesson(input: {
         coreConceptsJson: JSON.stringify(focusConcepts),
         assignment: result.data.assignment,
         sectionsJson: JSON.stringify(sections),
-        closingJson: null,
-        comparisonJson: null,
-        realWorldJson: null,
         status: "ready",
         error: null,
         model: result.model,

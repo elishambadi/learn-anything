@@ -23,10 +23,13 @@ Migrations run automatically on first database access. The database lives at
 `data/learn.db`. The local app has no auth and no accounts.
 
 Without an API key you can still exercise the read and quiz UI with a seeded
-course:
+course. The seed writes to its own database (`data/demo.db`, or another path
+with "demo" in the name) so fixture rows never mix with real usage numbers, and
+it mirrors a real deep course: 3 subtopics x 4 lessons.
 
 ```bash
-pnpm seed:demo
+pnpm seed:demo                      # creates data/demo.db
+DATABASE_URL=./data/demo.db pnpm dev
 # prints a topic id; open http://localhost:3000/topics/<id>
 ```
 
@@ -163,7 +166,7 @@ are logged, but do not sink an otherwise valid lesson.
 concepts. The topic page shows the full set; the lesson page shows the focused
 subset with "concept X of Y" labels.
 
-**The lesson is a five-minute teaching page, not a quiz.** `lesson.v5` returns a
+**The lesson is a five-minute teaching page, not a quiz.** `lesson.v7` returns a
 one-sentence promise, 1-3 focused course concepts, 2-3 teaching sections, and
 one small assignment. Real-world usage and "when not to use it" boundaries are
 woven into the section bodies; there is no separate real-world or closing block.
@@ -237,6 +240,8 @@ pnpm test          # grading, lint, shuffle, schemas, answer-leak tests
 pnpm typecheck
 pnpm build
 pnpm gen "test"    # live pipeline check; needs ANTHROPIC_API_KEY
+pnpm stats         # usage funnel, spend, generation failure rate
+pnpm stats | head  # the one-line answer to "how is it doing?"
 ```
 
 The tests are offline: recorded fixtures, no live API calls. A live `pnpm gen`

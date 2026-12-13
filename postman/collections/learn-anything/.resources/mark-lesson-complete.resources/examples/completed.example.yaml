@@ -1,0 +1,17 @@
+$kind: http-example
+name: Lesson marked complete
+request:
+  url: '{{baseUrl}}/api/lessons/{{lessonId}}/complete'
+  method: POST
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "ok": true
+      }

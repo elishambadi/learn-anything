@@ -1,4 +1,5 @@
 import type { SystemBlock } from "@/ai/client";
+import { LIMITS, wordBudgetLine } from "@/ai/limits";
 import type { AnalyzeResult } from "@/ai/schemas";
 import {
   formatAnalysis,
@@ -8,7 +9,7 @@ import {
   type OutlineUnit,
 } from "./context";
 
-export const LESSON_VERSION = "lesson.v5";
+export const LESSON_VERSION = "lesson.v7";
 
 const SYSTEM = `You are an expert teacher who explains one small idea clearly. A lesson is a three-to-five-minute teaching page, not an article and not a quiz.
 
@@ -25,11 +26,11 @@ THE CONCEPTS ARE COURSE-LEVEL
 - Do not turn the lesson into a tour of the whole topic.
 
 THE SHAPE OF EVERY LESSON
-1. promise: one sentence of 12-25 words that states the lesson's angle.
+1. promise: one sentence of ${LIMITS.promise.minWords}-${LIMITS.promise.maxWords} words (under ${LIMITS.promise.maxChars} characters) that states the lesson's angle.
 2. hero_image_query: two to five concrete keywords for a topical header photo.
 3. focus_concept_ids: the 1-3 course concept ids this lesson advances.
-4. sections: two or three teaching sections. Each section is a heading, 35-90 words of body Markdown, and exactly one visual.
-5. assignment: one small practical task, one or two sentences, that the learner can do after reading.
+4. sections: two or three teaching sections. Each section is a heading, one short paragraph of body Markdown, and exactly one visual.
+5. assignment: one small practical task, one or two sentences (under ${LIMITS.assignment.maxChars} characters), that the learner can do after reading.
 6. questions: 4-6 questions for the final course quiz. They are not shown on this lesson page.
 
 NO SEPARATE REAL-WORLD OR BOUNDARY BLOCKS
@@ -50,12 +51,10 @@ SECTIONS AND VISUALS
   - "code": a short snippet, at most 12 lines.
   - "bullets": three to five short points.
   - "none": only when the paragraph alone is clearer than any visual. At most one such section.
-- Section headings are concrete noun phrases of two to six words. Never "Introduction", "Overview", "Key Points", "Real World", "When Not to Use It", or "Conclusion".
+- Section headings are concrete noun phrases of ${LIMITS.heading.minWords}-${LIMITS.heading.maxWords} words (under ${LIMITS.heading.maxChars} characters). Never "Introduction", "Overview", "Key Points", "Real World", "When Not to Use It", or "Conclusion".
 
 WORD BUDGET (hard)
-- The whole visible lesson, including promise, headings, section bodies, visual text, assignment, and concepts, is 260-380 words.
-- Body prose (all section bodies) is 140-240 words.
-- Each section body is 35-90 words. If you are over, cut explanation, not the idea.
+${wordBudgetLine()}
 
 TEACHING RULES
 - Open with a limitation or cost of the naive approach, then give the better pattern.
@@ -75,18 +74,18 @@ QUIZ RULES (final course quiz, not this page)
 - order: 3-5 steps, only when the lesson genuinely teaches a sequence. The items must appear in the lesson text in the same order.
 - No "all of the above", "none of the above", or negations such as "which is NOT" in a stem.
 - Distractors must be plausible and from the same category.
-- explanation: why the answer is correct, at most two short sentences.
+- explanation: why the answer is correct, at most ${LIMITS.explanation.maxSentences} short sentences and under ${LIMITS.explanation.maxChars} characters.
 - Vary difficulty and include at least one question that applies an idea.
 
 Before you return, run this self-check and fix anything that fails:
 1. There are 2-3 sections, and at least one table with matching row and column counts.
 2. No two consecutive sections use the same visual kind.
 3. A concrete real-world example and a boundary are woven into the teaching.
-4. Body prose is 140-240 words and each section body is 35-90 words.
+4. Body prose is ${LIMITS.bodyWords.min}-${LIMITS.bodyWords.max} words across all sections, and the whole lesson is ${LIMITS.lessonWords.min}-${LIMITS.lessonWords.max} words.
 5. There is one small assignment.
 6. Questions are 4-6, use at least two types, and every correct option and order item appears verbatim in the lesson text.
 7. No negated stems, all/none-of-the-above options, or meta commentary.
-8. Stems are under 220 characters and options/items are under 240.`;
+8. Stems are under ${LIMITS.questionStem.maxChars} characters, options/items under ${LIMITS.option.maxChars}, explanations under ${LIMITS.explanation.maxChars}, and no field is longer than its cap.`;
 
 export type LessonPromptInput = {
   prompt: string;

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/db/client";
 import { topics } from "@/db/schema";
 import { listTopics } from "@/db/queries";
+import { recordEvent } from "@/db/events";
 import { enqueueTopic } from "@/pipeline/worker";
 import { env } from "@/env";
 import { jsonError } from "@/api/http";
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
     })
     .run();
 
+  recordEvent("course.created", { topicId: id });
   enqueueTopic(id);
   return NextResponse.json({ id }, { status: 201 });
 }

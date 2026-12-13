@@ -14,6 +14,7 @@
     "gen": "tsx scripts/gen.ts",
     "models": "tsx scripts/models.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
+    "stats": "tsx scripts/stats.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "docker:build": "docker compose build",

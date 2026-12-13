@@ -29,6 +29,13 @@
       "when": 1794471844359,
       "tag": "0003_flimsy_amphibian",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797160334937,
+      "tag": "0004_rapid_lester",
+      "breakpoints": true
     }
   ]
 }

@@ -80,9 +80,6 @@ export const lessons = sqliteTable(
     heroQuery: text("hero_query"),
     coreConceptsJson: text("core_concepts_json"),
     sectionsJson: text("sections_json"),
-    closingJson: text("closing_json"),
-    comparisonJson: text("comparison_json"),
-    realWorldJson: text("real_world_json"),
     contentMd: text("content_md"),
     assignment: text("assignment"),
     completedAt: integer("completed_at", { mode: "timestamp_ms" }),
@@ -249,6 +246,35 @@ export const llmCalls = sqliteTable(
   ],
 );
 
+/**
+ * Product events. Deliberately tiny: enough to answer "is anyone learning?"
+ * without an analytics dependency. Written from route handlers and the lesson
+ * page, never from components.
+ */
+export const events = sqliteTable(
+  "events",
+  {
+    id: text("id").primaryKey(),
+    name: text("name", {
+      enum: ["course.created", "lesson.opened", "lesson.completed"],
+    }).notNull(),
+    topicId: text("topic_id").references(() => topics.id, {
+      onDelete: "cascade",
+    }),
+    lessonId: text("lesson_id").references(() => lessons.id, {
+      onDelete: "cascade",
+    }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(now),
+  },
+  (table) => [
+    index("events_name_created_idx").on(table.name, table.createdAt),
+    index("events_topic_idx").on(table.topicId),
+  ],
+);
+
+export type EventRow = typeof events.$inferSelect;
 export type TopicRow = typeof topics.$inferSelect;
 export type SubtopicRow = typeof subtopics.$inferSelect;
 export type LessonRow = typeof lessons.$inferSelect;

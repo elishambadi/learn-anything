@@ -1,0 +1,14 @@
+$kind: http-request
+name: Mark lesson complete
+method: POST
+url: '{{baseUrl}}/api/lessons/{{lessonId}}/complete'
+order: 7500
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('200 OK', () => pm.response.to.have.status(200));
+      pm.test('returns ok', () => {
+        pm.expect(pm.response.json()).to.have.property('ok', true);
+      });
+examples: './.resources/mark-lesson-complete.resources/examples'

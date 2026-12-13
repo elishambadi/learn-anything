@@ -148,14 +148,13 @@ are logged only.
 | G4 | At least one `table`; no repeated consecutive visual kind | hard lint |
 | G5 | One visual per section; at most one `none` | schema + hard lint |
 | G6 | Body prose 160-240 words; total visible 320-420 | soft lint |
-| G7 | Each section body 35-90 words | soft lint |
-| G8 | Closing present: `boundary` or `summary`, 25-70 words | schema + soft lint |
-| G9 | No meta-framing openers; sentence ≤25 words; paragraph ≤60 | soft lint |
-| G10 | Real-world scenario + stable link or null + try-this | schema + lint |
-| G11 | 4-6 questions: 1-2 inline, ≥2 final, ≥2 types | schema + hard lint |
-| G12 | Every answer and order item stated verbatim in lesson text | hard lint |
-| G13 | No negated stems, all/none-of-the-above, implausible distractors | hard lint |
-| G14 | Order questions only when `has_sequence` is true | hard lint |
+| G7 | Closing present: `boundary` or `summary`, 25-70 words | schema + soft lint |
+| G8 | No meta-framing openers; sentence ≤25 words; paragraph ≤60 | soft lint |
+| G9 | Real-world scenario + stable link or null + try-this | schema + lint |
+| G10 | 4-6 questions: 1-2 inline, ≥2 final, ≥2 types | schema + hard lint |
+| G11 | Every answer and order item stated verbatim in lesson text | hard lint |
+| G12 | No negated stems, all/none-of-the-above, implausible distractors | hard lint |
+| G13 | Order questions only when `has_sequence` is true | hard lint |
 
 ## 7. Schema map
 
@@ -164,15 +163,15 @@ Lesson {
   promise            string                  // G2
   hero_image_query   string                  // G1
   focus_concept_ids  string[]                // 1-3 course concepts
-  sections           LessonSection[]         // G3-G7
-  closing            LessonClosing           // G8
-  real_world         RealWorld               // G10
-  questions          Question[]              // G11-G14
+  sections           LessonSection[]         // G3-G6
+  closing            LessonClosing           // G7
+  real_world         RealWorld               // G9
+  questions          Question[]              // G10-G13
 }
 
 LessonSection {
   heading            string                  // 2-6 concrete words
-  body_markdown      string                  // 35-90 words
+  body_markdown      string                  // one short paragraph
   visual             SectionVisual           // one of 8 kinds
 }
 

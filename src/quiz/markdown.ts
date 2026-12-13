@@ -1,8 +1,4 @@
-import type {
-  LessonClosing,
-  LessonSection,
-  SectionVisual,
-} from "@/ai/schemas";
+import type { LessonSection, SectionVisual } from "@/ai/schemas";
 
 /** Flatten one visual block into GitHub-flavoured Markdown. */
 export function visualToMarkdown(visual: SectionVisual): string {
@@ -35,10 +31,7 @@ export function visualToMarkdown(visual: SectionVisual): string {
  * course export, and readiness checks working while the structured sections
  * stay the source the page renders from.
  */
-export function sectionsToMarkdown(
-  sections: LessonSection[],
-  closing?: LessonClosing | null,
-): string {
+export function sectionsToMarkdown(sections: LessonSection[]): string {
   const blocks = sections.map((section) => {
     const visual = visualToMarkdown(section.visual);
     return [
@@ -48,12 +41,6 @@ export function sectionsToMarkdown(
       ...(visual ? ["", visual] : []),
     ].join("\n");
   });
-
-  if (closing) {
-    blocks.push(
-      [`## ${closing.heading}`, "", closing.body_markdown.trim()].join("\n"),
-    );
-  }
 
   return blocks.join("\n\n");
 }

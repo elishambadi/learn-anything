@@ -1,0 +1,33 @@
+$kind: http-example
+name: Graded final quiz
+request:
+  url: '{{baseUrl}}/api/topics/{{topicId}}/quiz/attempts'
+  method: POST
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "attemptId": "9b8c7d6e-5f4a-4b3c-9d2e-1f0a9b8c7d6e",
+        "score": 1,
+        "total": 2,
+        "results": [
+          {
+            "questionId": "6f0c1a2b-3d4e-4f50-8a9b-0c1d2e3f4a5b",
+            "isCorrect": false,
+            "correctAnswer": "a",
+            "explanation": "Publishing an event does not name its subscribers, so the publisher cannot depend on them."
+          },
+          {
+            "questionId": "7a1d2e3f-4b5c-4d6e-9f70-1a2b3c4d5e6f",
+            "isCorrect": true,
+            "correctAnswer": true,
+            "explanation": "The request returns once the event is stored, and consumers send the email later."
+          }
+        ]
+      }

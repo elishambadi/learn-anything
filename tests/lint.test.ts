@@ -7,6 +7,7 @@ import {
   bodyWordCount,
   countSentences,
   isGroundingLintError,
+  isShapeLintError,
   isSoftLintError,
   lintLesson,
 } from "@/quiz/lint";
@@ -171,7 +172,7 @@ describe("lintLesson", () => {
     ).toBe(false);
   });
 
-  it("allows paraphrase grounding warnings but not missing order items", () => {
+  it("treats every ungrounded answer as a repairable, non-fatal problem", () => {
     expect(
       isGroundingLintError(
         "Q1 (radio): the correct answer is not stated in the lesson text.",
@@ -181,6 +182,26 @@ describe("lintLesson", () => {
       isGroundingLintError(
         'Q4 (order): item "First step" is not stated in the lesson text.',
       ),
+    ).toBe(true);
+    expect(
+      isGroundingLintError(
+        "Q4 (order): order items do not appear in the lesson text in the correct sequence.",
+      ),
+    ).toBe(true);
+    expect(
+      isShapeLintError(
+        'Q4 (order): item "First step" is not stated in the lesson text.',
+      ),
+    ).toBe(false);
+  });
+
+  it("keeps structural failures fatal so they cannot be silently accepted", () => {
+    expect(isShapeLintError("The lesson must have 2-3 sections.")).toBe(true);
+    expect(
+      isShapeLintError("The quiz must use at least two different question types."),
+    ).toBe(true);
+    expect(
+      isShapeLintError("Style: promise is 9 words; it must be 12-25 words."),
     ).toBe(false);
   });
 

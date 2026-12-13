@@ -17,6 +17,7 @@ import {
 } from "@/db/queries";
 import { toPublicLesson } from "@/quiz/serialize";
 import { parseAnalysis } from "@/api/topic-view";
+import { recordEvent } from "@/db/events";
 import { Badge } from "@/ui/components/badge";
 import { Card } from "@/ui/components/card";
 import { LessonExperience } from "@/ui/lesson-experience";
@@ -83,6 +84,8 @@ export default async function LessonPage({ params }: Params) {
   if (!topic) notFound();
   const lesson = getLesson(lessonId);
   if (!lesson || lesson.topicId !== topic.id) notFound();
+
+  recordEvent("lesson.opened", { topicId: topic.id, lessonId: lesson.id });
 
   const ordered = getOrderedLessons(topic.id);
   const index = ordered.findIndex((candidate) => candidate.id === lesson.id);

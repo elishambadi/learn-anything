@@ -1,3 +1,4 @@
+import { LIMITS } from "@/ai/limits";
 import type {
   CoreConcept,
   LessonResult,
@@ -201,12 +202,26 @@ export function isSoftLintError(error: string): boolean {
   );
 }
 
+/**
+ * Grounding defects still teach the lesson: the prose is fine, one quiz item
+ * is not backed by it. They earn a single repair, then the lesson is accepted
+ * rather than thrown away. Before this existed, a single ungrounded order item
+ * could burn every repair and fail the whole lesson.
+ */
 export function isGroundingLintError(error: string): boolean {
   return (
-    error.includes("the correct answer is not stated in the lesson text") ||
-    (error.includes("correct option") &&
-      error.includes("is not stated in the lesson text"))
+    error.includes("is not stated in the lesson text") ||
+    error.includes("do not appear in the lesson text in the correct sequence")
   );
+}
+
+/**
+ * Anything that is neither style nor grounding: wrong shape, contradictory
+ * structure, an unanswerable quiz. These must be repaired or the lesson fails,
+ * because the page cannot render them honestly.
+ */
+export function isShapeLintError(error: string): boolean {
+  return !isSoftLintError(error) && !isGroundingLintError(error);
 }
 
 const BANNED_SECTION_HEADINGS =
@@ -261,8 +276,10 @@ function checkQuestion(
 ): string[] {
   const errors: string[] = [];
   const label = `Q${index + 1} (${question.type})`;
-  if (question.prompt.length > 220) {
-    errors.push(`${label}: stem is longer than 220 characters.`);
+  if (question.prompt.length > LIMITS.questionStem.maxChars) {
+    errors.push(
+      `${label}: stem is longer than ${LIMITS.questionStem.maxChars} characters.`,
+    );
   }
   if (/\b(all|none)\s+of\s+the\s+above\b/i.test(question.prompt)) {
     errors.push(`${label}: stem uses an "all/none of the above" construction.`);
@@ -273,7 +290,7 @@ function checkQuestion(
   ) {
     errors.push(`${label}: stems must not use negations.`);
   }
-  if (countSentences(question.explanation) > 2) {
+  if (countSentences(question.explanation) > LIMITS.explanation.maxSentences) {
     errors.push(`${label}: explanation is longer than two sentences.`);
   }
 
@@ -403,8 +420,13 @@ export function lintLesson(
   }
 
   // Shape: 2-3 sections, at least one comparison table, varied visuals.
-  if (lesson.sections.length < 2 || lesson.sections.length > 3) {
-    errors.push("The lesson must have 2-3 sections.");
+  if (
+    lesson.sections.length < LIMITS.sections.min ||
+    lesson.sections.length > LIMITS.sections.max
+  ) {
+    errors.push(
+      `The lesson must have ${LIMITS.sections.min}-${LIMITS.sections.max} sections.`,
+    );
   }
   const kinds = lesson.sections.map((section) => section.visual.kind);
   if (!kinds.includes("table")) {
@@ -428,21 +450,17 @@ export function lintLesson(
   lesson.sections.forEach((section, index) => {
     const label = `Section ${index + 1} ("${section.heading}")`;
     const headingWords = words(section.heading).length;
-    if (headingWords < 2 || headingWords > 6) {
+    if (
+      headingWords < LIMITS.heading.minWords ||
+      headingWords > LIMITS.heading.maxWords
+    ) {
       errors.push(
-        `${label}: heading is ${headingWords} words; headings must be 2-6 words.`,
+        `${label}: heading is ${headingWords} words; headings must be ${LIMITS.heading.minWords}-${LIMITS.heading.maxWords} words.`,
       );
     }
     if (BANNED_SECTION_HEADINGS.test(section.heading.trim())) {
       errors.push(
         `${label}: heading is too generic; name the idea instead of using "${section.heading}".`,
-      );
-    }
-
-    const sectionWords = contentWordCount(section.body_markdown);
-    if (sectionWords < 30 || sectionWords > 100) {
-      errors.push(
-        `Style: ${label} body is ${sectionWords} words; it must be 35-90 words.`,
       );
     }
 
@@ -455,9 +473,9 @@ export function lintLesson(
           );
         }
         row.forEach((cell) => {
-          if (words(cell).length > 8) {
+          if (words(cell).length > LIMITS.tableCellWords.max) {
             errors.push(
-              `${label}: table cell "${cell.slice(0, 40)}…" is longer than 8 words; keep cells to short phrases.`,
+              `${label}: table cell "${cell.slice(0, 40)}…" is longer than ${LIMITS.tableCellWords.max} words; keep cells to short phrases.`,
             );
           }
         });
@@ -469,10 +487,12 @@ export function lintLesson(
         section.visual.kind === "roles" ||
         section.visual.kind === "accordion" ||
         section.visual.kind === "tabs") &&
-      section.visual.items.some((item) => words(item.text).length > 45)
+      section.visual.items.some(
+        (item) => words(item.text).length > LIMITS.visualCardWords.max,
+      )
     ) {
       errors.push(
-        `${label}: a visual card is longer than 45 words; keep each card to one or two sentences.`,
+        `${label}: a visual card is longer than ${LIMITS.visualCardWords.max} words; keep each card to one or two sentences.`,
       );
     }
 
@@ -493,25 +513,31 @@ export function lintLesson(
     );
   }
   const promiseWords = words(lesson.promise).length;
-  if (promiseWords < 10 || promiseWords > 30) {
+  if (
+    promiseWords < LIMITS.promise.minWords ||
+    promiseWords > LIMITS.promise.maxWords
+  ) {
     errors.push(
-      `Style: promise is ${promiseWords} words; it must be 12-25 words.`,
+      `Style: promise is ${promiseWords} words; it must be ${LIMITS.promise.minWords}-${LIMITS.promise.maxWords} words.`,
     );
   }
   errors.push(...styleWarnings(lesson.promise, "promise"));
 
   const assignmentWords = words(lesson.assignment).length;
-  if (assignmentWords < 8 || assignmentWords > 50) {
+  if (
+    assignmentWords < LIMITS.assignment.minWords ||
+    assignmentWords > LIMITS.assignment.maxWords
+  ) {
     errors.push(
-      `Style: assignment is ${assignmentWords} words; it must be one small task.`,
+      `Style: assignment is ${assignmentWords} words; it must be ${LIMITS.assignment.minWords}-${LIMITS.assignment.maxWords} words.`,
     );
   }
   errors.push(...styleWarnings(lesson.assignment, "assignment"));
 
   const bodyWords = bodyWordCount(lesson);
-  if (bodyWords < 120 || bodyWords > 280) {
+  if (bodyWords < LIMITS.bodyWords.min || bodyWords > LIMITS.bodyWords.max) {
     errors.push(
-      `Style: body prose is ${bodyWords} words; it must be 140-240 words.`,
+      `Style: body prose is ${bodyWords} words; it must be ${LIMITS.bodyWords.min}-${LIMITS.bodyWords.max} words.`,
     );
   }
 
@@ -519,9 +545,12 @@ export function lintLesson(
     lesson,
     resolveFocusConcepts(lesson.focus_concept_ids, context.concepts),
   );
-  if (totalWords < 230 || totalWords > 420) {
+  if (
+    totalWords < LIMITS.lessonWords.min ||
+    totalWords > LIMITS.lessonWords.max
+  ) {
     errors.push(
-      `Style: lesson text is ${totalWords} words; the whole lesson should be 260-380 words.`,
+      `Style: lesson text is ${totalWords} words; the whole lesson should be ${LIMITS.lessonWords.min}-${LIMITS.lessonWords.max} words.`,
     );
   }
 
@@ -535,8 +564,13 @@ export function lintLesson(
     );
   }
 
-  if (lesson.questions.length < 4 || lesson.questions.length > 6) {
-    errors.push("The quiz must contain 4-6 questions.");
+  if (
+    lesson.questions.length < LIMITS.questions.min ||
+    lesson.questions.length > LIMITS.questions.max
+  ) {
+    errors.push(
+      `The quiz must contain ${LIMITS.questions.min}-${LIMITS.questions.max} questions.`,
+    );
   }
 
   const types = new Set(lesson.questions.map((question) => question.type));

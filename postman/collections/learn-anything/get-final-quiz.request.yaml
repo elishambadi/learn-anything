@@ -1,0 +1,24 @@
+$kind: http-request
+name: Get final quiz (no answers)
+method: GET
+url: '{{baseUrl}}/api/topics/{{topicId}}/quiz'
+order: 5500
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('200 OK', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      const raw = pm.response.text();
+      pm.test('final quiz never leaks answers', () => {
+        pm.expect(raw).to.not.include('answer_json');
+        pm.expect(raw).to.not.include('"explanation"');
+      });
+      pm.test('every question names its lesson', () => {
+        body.questions.forEach((question) => {
+          pm.expect(question).to.have.property('lessonId');
+          pm.expect(question).to.have.property('lessonTitle');
+          pm.expect(question).to.not.have.property('correctAnswer');
+        });
+      });
+examples: './.resources/get-final-quiz.resources/examples'

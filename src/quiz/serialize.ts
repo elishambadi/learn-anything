@@ -1,11 +1,8 @@
 import type { LessonRow, QuestionRow } from "@/db/schema";
 import type {
-  Comparison,
   CoreConcept,
-  LessonClosing,
   LessonSection,
   QuestionPlacement,
-  RealWorld,
   StoredQuestionOption,
 } from "@/ai/schemas";
 import { optionsOf } from "./grade";
@@ -33,10 +30,7 @@ export type PublicLesson = {
   coreConcepts: CoreConcept[];
   courseConcepts: CoreConcept[];
   sections: LessonSection[];
-  closing: LessonClosing | null;
   /** Legacy rows rendered as one Markdown body. New lessons use `sections`. */
-  comparison: Comparison | null;
-  realWorld: RealWorld | null;
   contentMarkdown: string;
   assignment: string | null;
   completedAt: Date | null;
@@ -80,7 +74,6 @@ export function toPublicLesson(
   questionRows: QuestionRow[],
   courseConcepts: CoreConcept[] = [],
 ): PublicLesson {
-  const realWorld = parseJson<RealWorld | null>(lesson.realWorldJson, null);
   return {
     id: lesson.id,
     topicId: lesson.topicId,
@@ -94,11 +87,8 @@ export function toPublicLesson(
     coreConcepts: parseJson<CoreConcept[]>(lesson.coreConceptsJson, []),
     courseConcepts,
     sections: parseJson<LessonSection[]>(lesson.sectionsJson, []),
-    closing: parseJson<LessonClosing | null>(lesson.closingJson, null),
-    comparison: parseJson<Comparison | null>(lesson.comparisonJson, null),
-    realWorld,
     contentMarkdown: lesson.contentMd ?? "",
-    assignment: lesson.assignment ?? realWorld?.try_this ?? null,
+    assignment: lesson.assignment ?? null,
     completedAt: lesson.completedAt,
     status: lesson.status,
     questions: questionRows.map(toPublicQuestion),

@@ -97,26 +97,9 @@ response:
             }
           }
         ],
-        "closing": {
-          "kind": "boundary",
-          "heading": "When NOT to use events",
-          "body_markdown": "If you queue a bank balance check, the user waits for a worker that may be busy. Keep short workflows synchronous when the answer must be correct before the next step."
-        },
-        "comparison": null,
-        "realWorld": {
-          "title": "PubSub in a chat application",
-          "description": "A chat server publishes each new message to a room topic. Every connected socket process subscribes and pushes the message to its own client.",
-          "link": {
-            "label": "Phoenix PubSub documentation",
-            "url": "https://hexdocs.pm/phoenix_pubsub/Phoenix.PubSub.html"
-          },
-          "code": {
-            "language": "elixir",
-            "code": "Phoenix.PubSub.broadcast(MyApp.PubSub, \"room:42\", {:new_message, message})"
-          },
-          "try_this": "Pick a flow in an app you use. List which steps could move behind an event."
-        },
         "contentMarkdown": "## Start with a synchronous flow\n\nA new user submits a registration form. The app saves the account, calls an email API, calls a CRM API, and only then returns success.\n\n## Publish an event instead\n\nThe event-driven version saves the account and publishes a `user_registered` event. The request returns immediately.",
+        "assignment": "Pick a flow in an app you use and list which steps could move behind an event.",
+        "completedAt": null,
         "status": "ready",
         "questions": [
           {

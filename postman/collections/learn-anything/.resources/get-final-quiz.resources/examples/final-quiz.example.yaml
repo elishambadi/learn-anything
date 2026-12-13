@@ -1,0 +1,59 @@
+$kind: http-example
+name: Final quiz before the first attempt
+request:
+  url: '{{baseUrl}}/api/topics/{{topicId}}/quiz'
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "topic": {
+          "id": "0f5b7c1e-8a2d-4f5e-9b1a-3c6d7e8f9a0b",
+          "prompt": "Event-Driven Architecture",
+          "mode": "normal"
+        },
+        "questions": [
+          {
+            "id": "6f0c1a2b-3d4e-4f50-8a9b-0c1d2e3f4a5b",
+            "position": 0,
+            "type": "radio",
+            "prompt": "What does a publisher know about its consumers?",
+            "options": [
+              { "id": "a", "text": "Publishers do not know who consumes the event" },
+              { "id": "b", "text": "Every consumer registers its address" },
+              { "id": "c", "text": "The publisher calls each consumer" },
+              { "id": "d", "text": "The publisher waits for replies" }
+            ],
+            "difficulty": "easy",
+            "placement": "final",
+            "lessonId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+            "lessonTitle": "Events and independent consumers"
+          },
+          {
+            "id": "7a1d2e3f-4b5c-4d6e-9f70-1a2b3c4d5e6f",
+            "position": 1,
+            "type": "true_false",
+            "prompt": "An event-driven request can return before the welcome email is sent.",
+            "options": [
+              { "id": "true", "text": "True" },
+              { "id": "false", "text": "False" }
+            ],
+            "difficulty": "easy",
+            "placement": "final",
+            "lessonId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+            "lessonTitle": "Events and independent consumers"
+          }
+        ],
+        "attemptSummary": {
+          "attempts": 0,
+          "bestScore": null,
+          "bestTotal": null,
+          "lastSubmittedAt": null
+        }
+      }

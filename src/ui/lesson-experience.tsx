@@ -370,16 +370,6 @@ export function LessonExperience({
         ))
       ) : (
         <>
-          {lesson.comparison && (
-            <section className="mt-9">
-              <VisualTable
-                title={lesson.comparison.title}
-                columns={lesson.comparison.columns}
-                rows={lesson.comparison.rows}
-              />
-            </section>
-          )}
-
           {lesson.contentMarkdown && (
             <article className="lesson-prose mt-9">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>

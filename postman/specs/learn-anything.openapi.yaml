@@ -244,6 +244,144 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /api/topics/{id}/quiz:
+    parameters:
+      - $ref: "#/components/parameters/TopicId"
+    get:
+      tags: [Quiz]
+      summary: Read the final course quiz
+      description: |
+        Every question in the course, in lesson order, with options but never
+        answers or explanations. Includes the learner's attempt summary.
+      operationId: getFinalQuiz
+      responses:
+        "200":
+          description: Final quiz payload.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [topic, questions, attemptSummary]
+                properties:
+                  topic:
+                    type: object
+                    required: [id, prompt, mode]
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      prompt:
+                        type: string
+                      mode:
+                        $ref: "#/components/schemas/TopicMode"
+                  questions:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: "#/components/schemas/PublicQuestion"
+                        - type: object
+                          required: [lessonId, lessonTitle]
+                          properties:
+                            lessonId:
+                              type: string
+                              format: uuid
+                            lessonTitle:
+                              type: string
+                  attemptSummary:
+                    type: object
+                    required: [attempts, bestScore, bestTotal, lastSubmittedAt]
+                    properties:
+                      attempts:
+                        type: integer
+                      bestScore:
+                        type: [integer, "null"]
+                      bestTotal:
+                        type: [integer, "null"]
+                      lastSubmittedAt:
+                        type: [integer, "null"]
+                        description: Unix epoch milliseconds, or null before the first attempt.
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/topics/{id}/quiz/attempts:
+    parameters:
+      - $ref: "#/components/parameters/TopicId"
+    post:
+      tags: [Quiz]
+      summary: Submit the final course quiz and grade it server-side
+      description: |
+        Every question must be answered. Grading is exact per question type.
+        Correct answers and explanations appear only in this response.
+      operationId: submitFinalQuiz
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttemptRequest"
+      responses:
+        "201":
+          description: Attempt stored and graded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [attemptId, score, total, results]
+                properties:
+                  attemptId:
+                    type: string
+                    format: uuid
+                  score:
+                    type: integer
+                  total:
+                    type: integer
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      required: [questionId, isCorrect, correctAnswer, explanation]
+                      properties:
+                        questionId:
+                          type: string
+                          format: uuid
+                        isCorrect:
+                          type: boolean
+                        correctAnswer:
+                          description: The graded correct answer, in the same shape the question expects.
+                        explanation:
+                          type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The course is not ready or has no quiz questions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/lessons/{id}/complete:
+    parameters:
+      - $ref: "#/components/parameters/LessonId"
+    post:
+      tags: [Lessons]
+      summary: Mark a lesson complete
+      operationId: completeLesson
+      responses:
+        "200":
+          description: Lesson marked complete.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+        "404":
+          $ref: "#/components/responses/NotFound"
+
 components:
   parameters:
     TopicId:
@@ -604,27 +742,6 @@ components:
             - cpu
             - check
 
-    Comparison:
-      type: object
-      required: [title, columns, rows]
-      properties:
-        title:
-          type: string
-        columns:
-          type: array
-          minItems: 2
-          maxItems: 3
-          items:
-            type: string
-        rows:
-          type: array
-          minItems: 2
-          maxItems: 4
-          items:
-            type: array
-            items:
-              type: string
-
     SectionVisual:
       type: object
       required: [kind]
@@ -687,49 +804,6 @@ components:
         visual:
           $ref: "#/components/schemas/SectionVisual"
 
-    LessonClosing:
-      type: object
-      required: [kind, heading, body_markdown]
-      properties:
-        kind:
-          type: string
-          enum: [summary, boundary]
-        heading:
-          type: string
-        body_markdown:
-          type: string
-
-    RealWorld:
-      type: object
-      required: [title, description, link, code, try_this]
-      properties:
-        title:
-          type: string
-        description:
-          type: string
-        link:
-          oneOf:
-            - type: object
-              required: [label, url]
-              properties:
-                label:
-                  type: string
-                url:
-                  type: string
-            - type: "null"
-        code:
-          oneOf:
-            - type: object
-              required: [language, code]
-              properties:
-                language:
-                  type: string
-                code:
-                  type: string
-            - type: "null"
-        try_this:
-          type: string
-
     LessonRead:
       type: object
       required:
@@ -745,9 +819,6 @@ components:
         - coreConcepts
         - courseConcepts
         - sections
-        - closing
-        - comparison
-        - realWorld
         - contentMarkdown
         - status
         - questions
@@ -795,21 +866,11 @@ components:
           maxItems: 3
           items:
             $ref: "#/components/schemas/LessonSection"
-        closing:
-          oneOf:
-            - $ref: "#/components/schemas/LessonClosing"
-            - type: "null"
-        comparison:
-          oneOf:
-            - $ref: "#/components/schemas/Comparison"
-            - type: "null"
-          description: Legacy field for lessons generated before structured sections.
-        realWorld:
-          oneOf:
-            - $ref: "#/components/schemas/RealWorld"
-            - type: "null"
         contentMarkdown:
           type: string
+          description: Durable Markdown form of the lesson, also used by the course export.
+        assignment:
+          type: [string, "null"]
         status:
           $ref: "#/components/schemas/LessonStatus"
         questions:

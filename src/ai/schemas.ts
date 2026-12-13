@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LIMITS } from "./limits";
 
 export const questionTypeSchema = z.enum([
   "true_false",
@@ -35,21 +36,24 @@ export type ConceptIcon = z.infer<typeof conceptIconSchema>;
 
 const objectiveSchema = z
   .string()
-  .min(8, "An objective should be a complete, specific sentence.")
-  .max(220);
+  .min(
+    LIMITS.objective.minChars,
+    "An objective should be a complete, specific sentence.",
+  )
+  .max(LIMITS.objective.maxChars);
 
 const explanationSchema = z
   .string()
-  .min(10)
-  .max(400)
+  .min(LIMITS.explanation.minChars)
+  .max(LIMITS.explanation.maxChars)
   .describe(
     "Why the answer is correct, grounded in the lesson. At most two sentences.",
   );
 
 const promptSchema = z
   .string()
-  .min(10)
-  .max(220)
+  .min(LIMITS.questionStem.minChars)
+  .max(LIMITS.questionStem.maxChars)
   .describe("A single clear question or falsifiable statement. No negations.");
 
 const placementSchema = questionPlacementSchema.describe(
@@ -71,7 +75,7 @@ export const radioQuestionSchema = z.object({
   type: z.literal("radio"),
   prompt: promptSchema,
   options: z
-    .array(z.string().min(1).max(240))
+    .array(z.string().min(1).max(LIMITS.option.maxChars))
     .length(4)
     .describe("Exactly four plausible options from the same category."),
   correct_index: z
@@ -89,7 +93,7 @@ export const multiQuestionSchema = z.object({
   type: z.literal("multi"),
   prompt: promptSchema,
   options: z
-    .array(z.string().min(1).max(240))
+    .array(z.string().min(1).max(LIMITS.option.maxChars))
     .min(4)
     .max(5)
     .describe("Four or five plausible options from the same category."),
@@ -107,7 +111,7 @@ export const orderQuestionSchema = z.object({
   type: z.literal("order"),
   prompt: promptSchema,
   items: z
-    .array(z.string().min(1).max(240))
+    .array(z.string().min(1).max(LIMITS.option.maxChars))
     .min(3)
     .max(5)
     .describe(
@@ -216,29 +220,6 @@ export const outlineSchema = z.object({
     .describe("Four to six ordered lessons for this unit."),
 });
 export type OutlineResult = z.infer<typeof outlineSchema>;
-
-export const comparisonSchema = z.object({
-  title: z
-    .string()
-    .min(5)
-    .max(90)
-    .describe("What this table compares, e.g. 'Synchronous vs event-driven'."),
-  columns: z
-    .array(z.string().min(2).max(40))
-    .min(2)
-    .max(3)
-    .describe(
-      "Two or three columns. The first column is the dimension being compared.",
-    ),
-  rows: z
-    .array(z.array(z.string().min(1).max(100)).min(2).max(3))
-    .min(2)
-    .max(6)
-    .describe(
-      "Two to four rows; each row must have exactly as many cells as columns.",
-    ),
-});
-export type Comparison = z.infer<typeof comparisonSchema>;
 
 /**
  * The visual vocabulary the lesson page can render. The kind is part of the
@@ -363,8 +344,8 @@ export type SectionVisual = z.infer<typeof sectionVisualSchema>;
 
 const sectionHeadingSchema = z
   .string()
-  .min(3)
-  .max(60)
+  .min(LIMITS.heading.minChars)
+  .max(LIMITS.heading.maxChars)
   .describe(
     "A concrete two-to-six-word heading such as 'How PubSub Works'. Never 'Introduction', 'Overview', or 'Conclusion'.",
   );
@@ -373,74 +354,27 @@ export const lessonSectionSchema = z.object({
   heading: sectionHeadingSchema,
   body_markdown: z
     .string()
-    .min(60)
-    .max(900)
+    .min(LIMITS.sectionBody.minChars)
+    .max(LIMITS.sectionBody.maxChars)
     .describe(
-      "35-90 words of Markdown for this section: one short paragraph, two or three sentences.",
+      "One short paragraph of Markdown, two or three sentences.",
     ),
   visual: sectionVisualSchema,
 });
 export type LessonSection = z.infer<typeof lessonSectionSchema>;
 
-export const lessonClosingSchema = z.object({
-  kind: z
-    .enum(["summary", "boundary"])
-    .describe(
-      "Use 'boundary' for most lessons ('when not to use this'). Use 'summary' only for the final lesson of a unit or course.",
-    ),
-  heading: sectionHeadingSchema,
-  body_markdown: z
-    .string()
-    .min(40)
-    .max(600)
-    .describe("25-70 words that either summarise the unit or draw a boundary."),
-});
-export type LessonClosing = z.infer<typeof lessonClosingSchema>;
-
-export const realWorldSchema = z.object({
-  title: z.string().min(5).max(90),
-  description: z
-    .string()
-    .min(40)
-    .max(400)
-    .describe("How this idea appears in real systems or work. Keep it under 220 characters when possible."),
-  link: z
-    .object({
-      label: z.string().min(2).max(70),
-      url: z
-        .string()
-        .max(500)
-        .describe("A real, stable URL such as official docs or Wikipedia."),
-    })
-    .nullable()
-    .describe("Omit or set null when you are not confident the URL exists."),
-  code: z
-    .object({
-      language: z.string().min(1).max(24),
-      code: z.string().min(10).max(1200),
-    })
-    .nullable()
-    .describe("A short illustrative snippet, only when it clarifies the idea."),
-  try_this: z
-    .string()
-    .min(20)
-    .max(300)
-    .describe("One small practical action the learner can do right now. Keep it under 180 characters when possible."),
-});
-export type RealWorld = z.infer<typeof realWorldSchema>;
-
 export const lessonSchema = z.object({
   promise: z
     .string()
-    .min(30)
-    .max(180)
+    .min(LIMITS.promise.minChars)
+    .max(LIMITS.promise.maxChars)
     .describe(
       "The lesson's angle in one sentence of 12-25 words. Promise an outcome, do not describe the lesson.",
     ),
   hero_image_query: z
     .string()
-    .min(2)
-    .max(60)
+    .min(LIMITS.heroImageQuery.minChars)
+    .max(LIMITS.heroImageQuery.maxChars)
     .describe("Two to five concrete keywords for a topical header photo."),
   focus_concept_ids: z
     .array(z.string().min(1).max(40))
@@ -458,8 +392,8 @@ export const lessonSchema = z.object({
     ),
   assignment: z
     .string()
-    .min(20)
-    .max(240)
+    .min(LIMITS.assignment.minChars)
+    .max(LIMITS.assignment.maxChars)
     .describe(
       "One small practical task the learner can do after the lesson. One or two sentences.",
     ),

@@ -18,6 +18,12 @@ export type RepairOptions<T extends z.ZodType> = StructuredCallOptions<T> & {
    * otherwise valid lesson. Defaults to rejecting every remaining problem.
    */
   allowRemaining?: (errors: string[]) => boolean;
+  /**
+   * Accept the repaired output when the only remaining problems are these.
+   * Checked after every repair, so a lesson with one ungrounded quiz item pays
+   * for exactly one repair instead of exhausting the budget and failing.
+   */
+  stopWhen?: (errors: string[]) => boolean;
   /** Repair attempts after the first call. Defaults to 1. */
   maxRepairs?: number;
 };
@@ -35,6 +41,8 @@ function repairPrompt(
     "",
     "Problems:",
     ...errors.map((error) => `- ${error}`),
+    "",
+    "If a field was rejected for being too long, shorten that field and keep the rest of the content identical.",
     "",
     "Previous response:",
     "```json",
@@ -82,6 +90,8 @@ export async function callWithRepair<T extends z.ZodType>(
 
       const remaining = opts.check?.(repaired.data) ?? [];
       if (remaining.length === 0) return repaired;
+
+      if (opts.stopWhen?.(remaining)) return repaired;
 
       if (attempt === maxRepairs) {
         if (opts.allowRemaining?.(remaining) ?? false) return repaired;

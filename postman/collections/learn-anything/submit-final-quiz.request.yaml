@@ -1,0 +1,30 @@
+$kind: http-request
+name: Submit final quiz
+method: POST
+url: '{{baseUrl}}/api/topics/{{topicId}}/quiz/attempts'
+order: 6500
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "responses": {}
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('201 Created', () => pm.response.to.have.status(201));
+      const body = pm.response.json();
+      pm.test('graded with answers and explanations', () => {
+        pm.expect(body).to.have.all.keys('attemptId', 'score', 'total', 'results');
+        pm.expect(body.results.length).to.equal(body.total);
+        body.results.forEach((result) => {
+          pm.expect(result).to.have.all.keys(
+            'questionId', 'isCorrect', 'correctAnswer', 'explanation'
+          );
+        });
+      });
+examples: './.resources/submit-final-quiz.resources/examples'

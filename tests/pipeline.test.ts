@@ -343,6 +343,15 @@ describe("pipeline", () => {
     expect(getQuestions(target.id)).toHaveLength(4);
   });
 
+  it("retries connection timeouts but never schema failures", async () => {
+    const { isRetryable, StructuredOutputError } = await import("@/ai/client");
+    expect(isRetryable(new Error("Request timed out."))).toBe(true);
+    expect(isRetryable(new Error("fetch failed"))).toBe(true);
+    expect(isRetryable(new StructuredOutputError("schema mismatch"))).toBe(
+      false,
+    );
+  });
+
   it("does not abort on schema fallbacks but does abort on billing failures", async () => {
     const { isFatalApiFailure } = await import("@/ai/client");
     expect(

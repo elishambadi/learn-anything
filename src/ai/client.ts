@@ -21,6 +21,8 @@ export type StructuredCallOptions<T extends z.ZodType> = {
   maxTokens?: number;
   topicId?: string | null;
   jobId?: string | null;
+  /** Repair known model formatting quirks before schema validation. */
+  preprocess?: (raw: unknown) => unknown;
   /** Skip native structured outputs and use the forced-tool fallback. */
   forceTool?: boolean;
 };
@@ -39,11 +41,23 @@ export type StructuredCallResult<T> = {
 
 export class StructuredOutputError extends Error {
   readonly raw: string | undefined;
+  /** Present when the API call itself succeeded and only validation failed. */
+  readonly usage: StructuredCallResult<unknown>["usage"] | undefined;
+  readonly stopReason: string | null | undefined;
 
-  constructor(message: string, raw?: string) {
+  constructor(
+    message: string,
+    raw?: string,
+    details?: {
+      usage?: StructuredCallResult<unknown>["usage"];
+      stopReason?: string | null;
+    },
+  ) {
     super(message);
     this.name = "StructuredOutputError";
     this.raw = raw;
+    this.usage = details?.usage;
+    this.stopReason = details?.stopReason;
   }
 }
 
@@ -119,12 +133,14 @@ function retryableStatus(status: number | undefined): boolean {
   );
 }
 
-function isRetryable(error: unknown): boolean {
+export function isRetryable(error: unknown): boolean {
   if (error instanceof StructuredOutputError) return false;
   if (error instanceof Anthropic.APIError) return retryableStatus(error.status);
   // Network / connection failures surface as plain Errors.
   if (error instanceof Error) {
-    return /fetch|network|socket|ECONN|ETIMEDOUT|timeout/i.test(
+    // "Request timed out." is how the SDK words APIConnectionTimeoutError, so
+    // /timeout/ alone misses the most common transient failure.
+    return /fetch|network|socket|ECONN|ETIMEDOUT|timed out|timeout/i.test(
       error.message,
     );
   }
@@ -232,11 +248,14 @@ async function callNative<T extends z.ZodType>(
 
   let data: z.infer<T>;
   try {
-    data = format.parse(raw) as z.infer<T>;
+    const json: unknown = JSON.parse(raw);
+    const prepared = opts.preprocess ? opts.preprocess(json) : json;
+    data = opts.schema.parse(prepared) as z.infer<T>;
   } catch (error) {
     throw new StructuredOutputError(
       error instanceof Error ? error.message : String(error),
       raw,
+      { usage: usageFrom(message), stopReason: message.stop_reason },
     );
   }
 
@@ -281,12 +300,14 @@ async function callTool<T extends z.ZodType>(
 
   const raw = JSON.stringify(toolUse.input);
   try {
-    const data = opts.schema.parse(toolUse.input) as z.infer<T>;
+    const prepared = opts.preprocess ? opts.preprocess(toolUse.input) : toolUse.input;
+    const data = opts.schema.parse(prepared) as z.infer<T>;
     return { data, raw, message, usage: usageFrom(message) };
   } catch (error) {
     throw new StructuredOutputError(
       error instanceof Error ? error.message : String(error),
       raw,
+      { usage: usageFrom(message), stopReason: message.stop_reason },
     );
   }
 }
@@ -377,7 +398,11 @@ export async function callStructured<T extends z.ZodType>(
         purpose: opts.purpose,
         model,
         promptVersion: opts.promptVersion,
+        usage:
+          error instanceof StructuredOutputError ? error.usage : undefined,
         latencyMs: Date.now() - startedAt,
+        stopReason:
+          error instanceof StructuredOutputError ? error.stopReason : undefined,
         ok: false,
         error: error instanceof Error ? error.message : String(error),
       });

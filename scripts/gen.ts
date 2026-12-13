@@ -13,7 +13,7 @@ import {
 import { runPipeline, type PipelineStage } from "@/pipeline/run";
 import { estimateCostUsd } from "@/ai/client";
 import { visualToMarkdown } from "@/quiz/markdown";
-import type { LessonClosing, LessonSection } from "@/ai/schemas";
+import type { LessonSection } from "@/ai/schemas";
 import { env } from "@/env";
 import type { LessonRow, QuestionRow, SubtopicRow } from "@/db/schema";
 
@@ -137,20 +137,7 @@ function formatLesson(lesson: LessonRow, questions: QuestionRow[]): string {
   const concepts = parseJson<
     Array<{ title: string; description: string; icon: string }>
   >(lesson.coreConceptsJson, []);
-  const comparison = parseJson<{
-    title: string;
-    columns: string[];
-    rows: string[][];
-  } | null>(lesson.comparisonJson, null);
   const sections = parseJson<LessonSection[]>(lesson.sectionsJson, []);
-  const closing = parseJson<LessonClosing | null>(lesson.closingJson, null);
-  const realWorld = parseJson<{
-    title: string;
-    description: string;
-    link: { label: string; url: string } | null;
-    code: { language: string; code: string } | null;
-    try_this: string;
-  } | null>(lesson.realWorldJson, null);
 
   const lines = [`### ${lesson.title}`, ""];
 
@@ -186,45 +173,8 @@ function formatLesson(lesson: LessonRow, questions: QuestionRow[]): string {
       const visual = visualToMarkdown(section.visual);
       if (visual) lines.push(visual, "");
     }
-    if (closing) {
-      lines.push(`**${closing.heading}**`, "", closing.body_markdown, "");
-    }
-  } else {
-    if (comparison) {
-      lines.push(
-        `**${comparison.title}**`,
-        "",
-        `| ${comparison.columns.join(" | ")} |`,
-        `| ${comparison.columns.map(() => "---").join(" | ")} |`,
-        ...comparison.rows.map((row) => `| ${row.join(" | ")} |`),
-        "",
-      );
-    }
-
-    if (lesson.contentMd) {
-      lines.push(lesson.contentMd, "");
-    }
-  }
-
-  if (realWorld) {
-    lines.push(
-      `**Real world: ${realWorld.title}**`,
-      "",
-      realWorld.description,
-      "",
-    );
-    if (realWorld.link) {
-      lines.push(`[${realWorld.link.label}](${realWorld.link.url})`, "");
-    }
-    if (realWorld.code) {
-      lines.push(
-        "```" + realWorld.code.language,
-        realWorld.code.code,
-        "```",
-        "",
-      );
-    }
-    lines.push(`**Try this:** ${realWorld.try_this}`, "");
+  } else if (lesson.contentMd) {
+    lines.push(lesson.contentMd, "");
   }
 
   lines.push(
