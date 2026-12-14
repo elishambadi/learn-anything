@@ -1,32 +1,28 @@
-import { Badge } from "@/ui/components/badge";
 import type { TopicRow } from "@/db/schema";
+import { cn } from "@/ui/utils";
 
-const LABELS: Record<TopicRow["status"], string> = {
-  queued: "Queued",
-  generating: "Generating",
-  ready: "Ready",
-  partial: "Partial",
-  failed: "Failed",
-};
-
-const VARIANTS: Record<
+const STATUS: Record<
   TopicRow["status"],
-  "default" | "violet" | "green" | "amber" | "red"
+  { label: string; dot: string; text: string }
 > = {
-  queued: "default",
-  generating: "violet",
-  ready: "green",
-  partial: "amber",
-  failed: "red",
+  queued: { label: "Queued", dot: "bg-faint", text: "text-muted" },
+  generating: { label: "Writing", dot: "bg-accent animate-pulse", text: "text-accent" },
+  ready: { label: "Ready", dot: "bg-ok", text: "text-ok" },
+  partial: { label: "Partial", dot: "bg-warn", text: "text-warn" },
+  failed: { label: "Failed", dot: "bg-danger", text: "text-danger" },
 };
 
 export function StatusBadge({ status }: { status: TopicRow["status"] }) {
+  const value = STATUS[status];
   return (
-    <Badge variant={VARIANTS[status]}>
-      {status === "generating" && (
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-400" />
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-[11px] font-medium",
+        value.text,
       )}
-      {LABELS[status]}
-    </Badge>
+    >
+      <span className={cn("h-1.5 w-1.5 rounded-full", value.dot)} />
+      {value.label}
+    </span>
   );
 }

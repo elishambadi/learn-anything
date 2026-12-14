@@ -12,7 +12,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen bg-[var(--app-bg)] text-zinc-100 antialiased">
+      <body className="min-h-screen bg-canvas text-ink antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {children}
       </body>

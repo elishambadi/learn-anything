@@ -1,248 +1,305 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Tokens. Components only use semantic names (canvas, surface, ink, line,
+   accent, ok/warn/danger), so adding a theme means adding a block here.
+--------------------------------------------------------------------------- */
 :root {
   color-scheme: dark;
-  --app-bg: #0b0d10;
-  --code-bg: #0d0d10;
-  --prose-body: #d4d4d8;
-  --prose-heading: #f4f4f5;
-  --prose-border: #27272a;
-  --prose-code-bg: #18181b;
-  --prose-code-border: #27272a;
-  --prose-code-text: #e4e4e7;
-  --prose-muted: #a1a1aa;
-  --prose-pre-bg: #111114;
-  --prose-table-head: #18181b;
-  --prose-accent: #a78bfa;
+
+  --canvas: #0a0b0d;
+  --surface: #101114;
+  --raised: #16181c;
+  --ink: #f1f2f4;
+  --muted: #a0a5ae;
+  --faint: #6a6f79;
+  --line: #22252a;
+  --line-strong: #33373e;
+
+  --accent: #8b5cf6;
+  --accent-hover: #a78bfa;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(139, 92, 246, 0.12);
+  --accent-line: rgba(139, 92, 246, 0.35);
+
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --ok-soft: rgba(52, 211, 153, 0.1);
+  --warn-soft: rgba(251, 191, 36, 0.1);
+  --danger-soft: rgba(248, 113, 113, 0.1);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --app-bg: #fafafa;
-  --code-bg: #f4f4f5;
-  --prose-body: #3f3f46;
-  --prose-heading: #18181b;
-  --prose-border: #e4e4e7;
-  --prose-code-bg: #f4f4f5;
-  --prose-code-border: #e4e4e7;
-  --prose-code-text: #27272a;
-  --prose-muted: #71717a;
-  --prose-pre-bg: #f4f4f5;
-  --prose-table-head: #f4f4f5;
-  --prose-accent: #6d28d9;
 
-  --color-zinc-950: #ffffff;
-  --color-zinc-900: #f4f4f5;
-  --color-zinc-800: #e4e4e7;
-  --color-zinc-700: #d4d4d8;
-  --color-zinc-600: #71717a;
-  --color-zinc-500: #52525b;
-  --color-zinc-400: #3f3f46;
-  --color-zinc-300: #27272a;
-  --color-zinc-200: #18181b;
-  --color-zinc-100: #09090b;
+  --canvas: #fbfbfc;
+  --surface: #ffffff;
+  --raised: #f4f5f7;
+  --ink: #13151a;
+  --muted: #565b66;
+  --faint: #8a8f99;
+  --line: #e5e7eb;
+  --line-strong: #d3d7dd;
 
-  --color-violet-950: #f5f3ff;
-  --color-violet-900: #ede9fe;
-  --color-violet-800: #ddd6fe;
-  --color-violet-700: #5b21b6;
-  --color-violet-600: #7c3aed;
-  --color-violet-500: #6d28d9;
-  --color-violet-400: #6d28d9;
-  --color-violet-300: #5b21b6;
-  --color-violet-200: #4c1d95;
-  --color-violet-100: #3b0764;
+  --accent: #6d28d9;
+  --accent-hover: #5b21b6;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(109, 40, 217, 0.08);
+  --accent-line: rgba(109, 40, 217, 0.28);
 
-  --color-emerald-950: #ecfdf5;
-  --color-emerald-900: #d1fae5;
-  --color-emerald-800: #a7f3d0;
-  --color-emerald-700: #6ee7b7;
-  --color-emerald-600: #059669;
-  --color-emerald-500: #10b981;
-  --color-emerald-400: #047857;
-  --color-emerald-300: #065f46;
-  --color-emerald-200: #064e3b;
-  --color-emerald-100: #022c22;
+  --ok: #047857;
+  --warn: #b45309;
+  --danger: #b91c1c;
+  --ok-soft: rgba(4, 120, 87, 0.08);
+  --warn-soft: rgba(180, 83, 9, 0.08);
+  --danger-soft: rgba(185, 28, 28, 0.08);
+}
 
-  --color-amber-950: #fffbeb;
-  --color-amber-900: #fef3c7;
-  --color-amber-800: #fde68a;
-  --color-amber-700: #fcd34d;
-  --color-amber-600: #d97706;
-  --color-amber-500: #f59e0b;
-  --color-amber-400: #b45309;
-  --color-amber-300: #92400e;
-  --color-amber-200: #78350f;
-  --color-amber-100: #451a03;
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger-soft: var(--danger-soft);
 
-  --color-red-950: #fef2f2;
-  --color-red-900: #fee2e2;
-  --color-red-800: #fecaca;
-  --color-red-700: #fca5a5;
-  --color-red-600: #dc2626;
-  --color-red-500: #b91c1c;
-  --color-red-400: #b91c1c;
-  --color-red-300: #991b1b;
-  --color-red-200: #7f1d1d;
-  --color-red-100: #450a0a;
-
-  --color-sky-950: #f0f9ff;
-  --color-sky-900: #e0f2fe;
-  --color-sky-800: #bae6fd;
-  --color-sky-700: #7dd3fc;
-  --color-sky-600: #0284c7;
-  --color-sky-500: #0ea5e9;
-  --color-sky-400: #0369a1;
-  --color-sky-300: #075985;
-  --color-sky-200: #0c4a6e;
-  --color-sky-100: #082f49;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
 }
 
 html,
 body {
-  background: var(--app-bg);
+  background: var(--canvas);
 }
 
 body {
-  font-family:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-}
-
-.app-header {
-  background: color-mix(in srgb, var(--app-bg) 85%, transparent);
-}
-
-.lesson-hero-overlay {
-  background: linear-gradient(
-    to top,
-    var(--app-bg) 0%,
-    color-mix(in srgb, var(--app-bg) 80%, transparent) 55%,
-    color-mix(in srgb, var(--app-bg) 25%, transparent) 100%
-  );
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: rgba(139, 92, 246, 0.35);
+  background: var(--accent-soft);
+  color: var(--ink);
 }
 
+/* ---------------------------------------------------------------------------
+   Type scale. Six roles, nothing else.
+--------------------------------------------------------------------------- */
+@layer components {
+  .t-display {
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .t-title {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .t-heading {
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .t-body {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .t-small {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .t-label {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    font-weight: 550;
+    letter-spacing: 0.02em;
+    color: var(--faint);
+  }
+
+  .container-page {
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .container-wide {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .focus-ring {
+    outline: none;
+  }
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Lesson prose. Same tokens, no separate palette.
+--------------------------------------------------------------------------- */
 .lesson-prose {
-  color: var(--prose-body);
-  line-height: 1.8;
-  font-size: 1.02rem;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.lesson-prose > :first-child {
+  margin-top: 0;
 }
 
 .lesson-prose p {
-  margin: 1rem 0;
+  margin: 0.9em 0;
+  color: var(--muted);
 }
 
 .lesson-prose h1,
 .lesson-prose h2,
 .lesson-prose h3,
 .lesson-prose h4 {
-  color: var(--prose-heading);
-  font-weight: 650;
-  line-height: 1.25;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
+.lesson-prose h1 {
+  font-size: 1.35rem;
+  margin: 1.8em 0 0.6em;
+}
 .lesson-prose h2 {
-  margin: 2.25rem 0 0.9rem;
-  font-size: 1.4rem;
-  letter-spacing: -0.015em;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--prose-border);
-}
-
-.lesson-prose h3 {
-  margin: 1.75rem 0 0.6rem;
   font-size: 1.15rem;
+  margin: 1.6em 0 0.5em;
+}
+.lesson-prose h3 {
+  font-size: 1rem;
+  margin: 1.4em 0 0.4em;
 }
 
 .lesson-prose ul,
 .lesson-prose ol {
-  margin: 1rem 0;
-  padding-left: 1.5rem;
+  margin: 0.9em 0;
+  padding-left: 1.15rem;
 }
 
 .lesson-prose ul {
   list-style: disc;
 }
-
 .lesson-prose ol {
   list-style: decimal;
 }
 
 .lesson-prose li {
-  margin: 0.35rem 0;
+  margin: 0.3em 0;
+  color: var(--muted);
 }
 
 .lesson-prose li::marker {
-  color: var(--prose-muted);
+  color: var(--faint);
 }
 
 .lesson-prose strong {
-  color: var(--prose-heading);
+  color: var(--ink);
   font-weight: 600;
 }
 
 .lesson-prose a {
-  color: var(--prose-accent);
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .lesson-prose code {
-  background: var(--prose-code-bg);
-  border: 1px solid var(--prose-code-border);
-  border-radius: 0.35rem;
-  padding: 0.1rem 0.35rem;
-  font-size: 0.88em;
-  color: var(--prose-code-text);
+  font-family: var(--font-mono);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  padding: 0.1em 0.35em;
+  font-size: 0.875em;
+  color: var(--ink);
 }
 
 .lesson-prose pre {
-  background: var(--prose-pre-bg);
-  border: 1px solid var(--prose-border);
-  border-radius: 0.75rem;
-  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
   overflow-x: auto;
-  margin: 1.25rem 0;
+  margin: 1.1em 0;
 }
 
 .lesson-prose pre code {
   background: transparent;
   border: 0;
   padding: 0;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .lesson-prose blockquote {
-  border-left: 3px solid #6d28d9;
-  padding-left: 1rem;
-  color: var(--prose-muted);
-  margin: 1.25rem 0;
+  border-left: 2px solid var(--accent-line);
+  padding-left: 0.9rem;
+  color: var(--muted);
+  margin: 1.1em 0;
 }
 
 .lesson-prose table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1.25rem 0;
-  font-size: 0.95rem;
+  margin: 1.1em 0;
+  font-size: 0.875rem;
 }
 
 .lesson-prose th,
 .lesson-prose td {
-  border: 1px solid var(--prose-border);
-  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  padding: 0.55rem 0.7rem;
   text-align: left;
 }
 
 .lesson-prose th {
-  background: var(--prose-table-head);
-  color: var(--prose-code-text);
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.lesson-prose td {
+  color: var(--muted);
 }
 
 .lesson-prose hr {
-  border-color: var(--prose-border);
-  margin: 2rem 0;
+  border-color: var(--line);
+  margin: 1.8em 0;
 }

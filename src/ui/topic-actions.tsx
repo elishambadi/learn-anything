@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, RotateCcw, Trash2 } from "lucide-react";
+import { RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/ui/components/button";
 
 export function RetryButton({ topicId }: { topicId: string }) {
@@ -31,14 +31,10 @@ export function RetryButton({ topicId }: { topicId: string }) {
   return (
     <div className="flex items-center gap-2">
       <Button onClick={retry} disabled={busy} size="sm" variant="secondary">
-        {busy ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        ) : (
-          <RotateCcw className="h-3.5 w-3.5" />
-        )}
-        {busy ? "Resuming…" : "Resume generation"}
+        <RotateCcw className="h-3.5 w-3.5" />
+        {busy ? "Resuming" : "Resume"}
       </Button>
-      {error && <span className="text-xs text-red-400">{error}</span>}
+      {error && <span className="t-small text-danger">{error}</span>}
     </div>
   );
 }
@@ -48,7 +44,7 @@ export function DeleteButton({ topicId }: { topicId: string }) {
   const [busy, setBusy] = useState(false);
 
   async function remove() {
-    if (!window.confirm("Delete this course and its attempts?")) return;
+    if (!window.confirm("Delete this course?")) return;
     setBusy(true);
     try {
       const response = await fetch(`/api/topics/${topicId}`, {
@@ -66,13 +62,13 @@ export function DeleteButton({ topicId }: { topicId: string }) {
     <Button
       onClick={remove}
       disabled={busy}
-      size="sm"
+      size="icon"
       variant="ghost"
-      className="text-zinc-500 hover:text-red-300"
       aria-label="Delete course"
+      title="Delete course"
+      className="text-faint hover:text-danger"
     >
-      <Trash2 className="h-3.5 w-3.5" />
-      Delete
+      <Trash2 className="h-4 w-4" />
     </Button>
   );
 }

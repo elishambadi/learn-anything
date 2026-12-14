@@ -1,10 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen } from "lucide-react";
 import { getFinalQuizQuestions, getFinalQuizSummary, getTopic } from "@/db/queries";
 import { toPublicQuestion } from "@/quiz/serialize";
-import { Badge } from "@/ui/components/badge";
-import { Card } from "@/ui/components/card";
+import { EmptyState } from "@/ui/components/empty-state";
+import { PageHeader } from "@/ui/components/page-header";
 import { FinalQuiz } from "@/ui/final-quiz";
 import { ThemeToggle } from "@/ui/theme-toggle";
 
@@ -22,46 +20,36 @@ export default async function QuizPage({ params }: Params) {
   const summary = getFinalQuizSummary(id);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-10">
-      <div className="mb-6 flex items-center justify-between gap-3">
-        <Link
-          href={`/topics/${topic.id}`}
-          className="inline-flex items-center gap-1.5 text-xs text-zinc-500 transition-colors hover:text-zinc-300"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          {topic.prompt}
-        </Link>
-        <div className="flex items-center gap-2">
-          <Badge variant={topic.mode === "deep" ? "violet" : "default"}>
-            {topic.mode}
-          </Badge>
-          <ThemeToggle />
-        </div>
+    <main className="container-page py-10 sm:py-14">
+      <PageHeader
+        back={{ href: `/topics/${topic.id}`, label: topic.prompt }}
+        title="Final quiz"
+        meta={
+          <span className="flex items-center gap-2">
+            <span className="tabular-nums">{questions.length} questions</span>
+            {summary &&
+              summary.attempts > 0 &&
+              summary.bestScore !== null &&
+              summary.bestTotal !== null && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span className="tabular-nums">
+                    best {summary.bestScore}/{summary.bestTotal}
+                  </span>
+                </>
+              )}
+          </span>
+        }
+        actions={<ThemeToggle />}
+      />
+
+      <div className="mt-8">
+        {questions.length === 0 ? (
+          <EmptyState title="No quiz for this course" />
+        ) : (
+          <FinalQuiz topicId={topic.id} questions={questions} />
+        )}
       </div>
-
-      <header className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-3xl">
-          Final quiz
-        </h1>
-        <p className="mt-2 text-xs text-zinc-600">
-          {questions.length} question{questions.length === 1 ? "" : "s"}
-          {summary &&
-          summary.attempts > 0 &&
-          summary.bestScore !== null &&
-          summary.bestTotal !== null
-            ? ` · best ${summary.bestScore}/${summary.bestTotal}`
-            : ""}
-        </p>
-      </header>
-
-      {questions.length === 0 ? (
-        <Card className="p-8 text-center">
-          <BookOpen className="mx-auto h-5 w-5 text-zinc-600" />
-          <p className="mt-3 text-sm text-zinc-400">No quiz.</p>
-        </Card>
-      ) : (
-        <FinalQuiz topicId={topic.id} questions={questions} />
-      )}
     </main>
   );
 }

@@ -4,29 +4,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, Layers, Loader2 } from "lucide-react";
 import { Button } from "@/ui/components/button";
-import { cn } from "@/ui/utils";
+import { Field, Textarea } from "@/ui/components/field";
+import { Segmented } from "@/ui/components/segmented";
 
 type Mode = "normal" | "deep";
 
-const MODES: Array<{
-  id: Mode;
-  title: string;
-  blurb: string;
-  icon: typeof BookOpen;
-}> = [
-  {
-    id: "normal",
-    title: "Normal",
-    blurb: "One pass, about 6 lessons.",
-    icon: BookOpen,
-  },
-  {
-    id: "deep",
-    title: "Deep",
-    blurb: "Subtopics first, then 12–20 lessons.",
-    icon: Layers,
-  },
-];
+const MODES = [
+  { value: "normal", label: "Normal", hint: "~6 lessons", icon: BookOpen },
+  { value: "deep", label: "Deep", hint: "12–20 lessons", icon: Layers },
+] satisfies Array<{ value: Mode; label: string; hint: string; icon: typeof BookOpen }>;
 
 export function CreateTopicForm() {
   const router = useRouter();
@@ -51,73 +37,39 @@ export function CreateTopicForm() {
         id?: string;
         error?: string;
       };
-      if (!response.ok || !data.id) {
-        throw new Error(data.error ?? "Could not start the course.");
-      }
+      if (!response.ok || !data.id) throw new Error(data.error ?? "Could not start.");
       router.push(`/topics/${data.id}`);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Something went wrong.");
+      setError(caught instanceof Error ? caught.message : "Could not start.");
       setBusy(false);
     }
   }
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-1.5 shadow-lg shadow-black/20 focus-within:border-violet-700/70">
-        <textarea
+      <Field label="Topic">
+        <Textarea
           value={prompt}
           onChange={(event) => setPrompt(event.target.value)}
-          placeholder="Topic"
+          placeholder="e.g. How vaccines work"
           rows={3}
           maxLength={500}
           disabled={busy}
-          className="w-full resize-none bg-transparent px-3 py-2 text-[15px] text-zinc-100 outline-none placeholder:text-zinc-600 disabled:opacity-60"
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) submit(event);
+          }}
         />
-      </div>
+      </Field>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        {MODES.map((option) => {
-          const Icon = option.icon;
-          const selected = mode === option.id;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => setMode(option.id)}
-              disabled={busy}
-              className={cn(
-                "rounded-xl border p-4 text-left transition-colors",
-                selected
-                  ? "border-violet-600/80 bg-violet-950/30 ring-1 ring-violet-600/40"
-                  : "border-zinc-800 bg-zinc-950/40 hover:border-zinc-700",
-              )}
-              aria-pressed={selected}
-            >
-              <div className="flex items-center gap-2">
-                <Icon
-                  className={cn(
-                    "h-4 w-4",
-                    selected ? "text-violet-400" : "text-zinc-500",
-                  )}
-                />
-                <span className="font-medium text-zinc-100">{option.title}</span>
-                {selected && (
-                  <span className="ml-auto text-[10px] uppercase tracking-widest text-violet-400">
-                    selected
-                  </span>
-                )}
-              </div>
-              <p className="mt-1.5 text-sm text-zinc-300">{option.blurb}</p>
-            </button>
-          );
-        })}
-      </div>
+      <Segmented
+        label="Depth"
+        value={mode}
+        options={MODES}
+        onChange={setMode}
+        disabled={busy}
+      />
 
-      {error && (
-        <p className="rounded-lg border border-red-900/60 bg-red-950/30 px-3 py-2 text-sm text-red-300">
-          {error}
-        </p>
-      )}
+      {error && <p className="t-small text-danger">{error}</p>}
 
       <Button
         type="submit"
@@ -128,7 +80,7 @@ export function CreateTopicForm() {
         {busy ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Starting…
+            Starting
           </>
         ) : (
           <>

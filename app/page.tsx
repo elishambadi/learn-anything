@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowUpRight, BookOpen } from "lucide-react";
 import { listTopics } from "@/db/queries";
 import { CreateTopicForm } from "@/ui/create-topic-form";
 import { ThemeToggle } from "@/ui/theme-toggle";
 import { Badge } from "@/ui/components/badge";
 import { Card } from "@/ui/components/card";
+import { EmptyState } from "@/ui/components/empty-state";
 import { Progress } from "@/ui/components/progress";
 import { StatusBadge } from "@/ui/components/status-badge";
 
@@ -14,7 +15,6 @@ function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("en", {
     month: "short",
     day: "numeric",
-    year: "numeric",
   }).format(date);
 }
 
@@ -22,94 +22,72 @@ export default function HomePage() {
   const topics = listTopics();
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-12 sm:py-20">
-      <header className="mb-10 flex items-center justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-3xl font-semibold tracking-tight text-zinc-100 sm:text-4xl">
-          <BookOpen className="h-5 w-5 text-violet-400" />
-          Learn Anything
-        </h1>
+    <main className="container-page py-14 sm:py-20">
+      <header className="mb-12 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <BookOpen className="h-4 w-4 text-accent" />
+          <h1 className="t-title">Learn Anything</h1>
+        </div>
         <ThemeToggle />
       </header>
 
       <CreateTopicForm />
 
-      <section className="mt-14">
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="text-sm font-medium uppercase tracking-widest text-zinc-500">
-            Recent courses
-          </h2>
-          <span className="text-xs text-zinc-600">
-            {topics.length} courses
-          </span>
-        </div>
+      <section className="mt-16">
+        <h2 className="t-heading mb-3">Courses</h2>
 
         {topics.length === 0 ? (
-          <Card className="border-dashed p-8 text-center">
-            <p className="text-sm text-zinc-400">No courses.</p>
-          </Card>
+          <EmptyState
+            title="No courses yet"
+            description="Name a topic above to start one."
+          />
         ) : (
-          <div className="space-y-3">
+          <Card className="divide-y divide-line overflow-hidden">
             {topics.map((topic) => {
               const percent =
                 topic.lessonCount > 0
                   ? (topic.readyCount / topic.lessonCount) * 100
                   : 0;
+              const active =
+                topic.status === "generating" || topic.status === "queued";
+
               return (
                 <Link
                   key={topic.id}
                   href={`/topics/${topic.id}`}
-                  className="group block"
+                  className="focus-ring group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-raised"
                 >
-                  <Card className="p-4 transition-colors group-hover:border-zinc-700 group-hover:bg-zinc-900/40">
-                    <div className="flex items-start gap-4">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="truncate text-[15px] font-medium text-zinc-100">
-                            {topic.prompt}
-                          </h3>
-                          <Badge variant={topic.mode === "deep" ? "violet" : "default"}>
-                            {topic.mode}
-                          </Badge>
-                          <StatusBadge status={topic.status} />
-                        </div>
-                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
-                          <span>
-                            {topic.lessonCount} lesson
-                            {topic.lessonCount === 1 ? "" : "s"}
-                          </span>
-                          {topic.attemptCount > 0 && (
-                            <span>
-                              {topic.attemptCount} attempt
-                              {topic.attemptCount === 1 ? "" : "s"}
-                              {topic.bestScore !== null && topic.scoreTotal !== null
-                                ? ` · best ${topic.bestScore}/${topic.scoreTotal}`
-                                : ""}
-                            </span>
-                          )}
-                          <span>{formatDate(topic.createdAt)}</span>
-                        </div>
-                        {(topic.status === "generating" ||
-                          topic.status === "queued") && (
-                          <div className="mt-3 max-w-sm">
-                            <Progress
-                              value={percent}
-                              indeterminate={topic.lessonCount === 0}
-                            />
-                          </div>
-                        )}
-                        {topic.error && topic.status !== "ready" && (
-                          <p className="mt-2 line-clamp-1 text-xs text-red-400/80">
-                            {topic.error}
-                          </p>
-                        )}
-                      </div>
-                      <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-zinc-600 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-400" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-medium text-ink">
+                        {topic.prompt}
+                      </p>
+                      <Badge tone={topic.mode === "deep" ? "accent" : "neutral"}>
+                        {topic.mode === "deep" ? "Deep" : "Normal"}
+                      </Badge>
                     </div>
-                  </Card>
+                    <div className="t-small mt-1 flex items-center gap-2 text-faint">
+                      <StatusBadge status={topic.status} />
+                      <span aria-hidden>·</span>
+                      <span className="tabular-nums">
+                        {topic.readyCount}/{topic.lessonCount} lessons
+                      </span>
+                      <span aria-hidden>·</span>
+                      <span>{formatDate(topic.createdAt)}</span>
+                    </div>
+                    {active && (
+                      <Progress
+                        value={percent}
+                        indeterminate={topic.lessonCount === 0}
+                        className="mt-2.5 max-w-56"
+                      />
+                    )}
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-faint transition-colors group-hover:text-ink" />
                 </Link>
               );
             })}
-          </div>
+          </Card>
         )}
       </section>
     </main>

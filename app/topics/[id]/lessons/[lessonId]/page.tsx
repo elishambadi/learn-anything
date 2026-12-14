@@ -1,10 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import {
   getAttemptSummaryByLesson,
   getFinalQuizQuestions,
@@ -18,15 +14,11 @@ import {
 import { toPublicLesson } from "@/quiz/serialize";
 import { parseAnalysis } from "@/api/topic-view";
 import { recordEvent } from "@/db/events";
-import { Badge } from "@/ui/components/badge";
-import { Card } from "@/ui/components/card";
+import { button } from "@/ui/components/button";
+import { EmptyState } from "@/ui/components/empty-state";
 import { LessonExperience } from "@/ui/lesson-experience";
 import { ThemeToggle } from "@/ui/theme-toggle";
-import {
-  LessonNav,
-  type NavLesson,
-  type NavUnit,
-} from "@/ui/lesson-nav";
+import { LessonNav, type NavLesson, type NavUnit } from "@/ui/lesson-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -35,40 +27,28 @@ type Params = { params: Promise<{ id: string; lessonId: string }> };
 function CourseHeader({
   topicId,
   topicPrompt,
-  mode,
   position,
   total,
 }: {
   topicId: string;
   topicPrompt: string;
-  mode: "normal" | "deep";
   position: number | null;
   total: number | null;
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-900 app-header backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-5">
+    <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur">
+      <div className="container-wide flex items-center gap-3 py-3">
         <Link
           href={`/topics/${topicId}`}
-          className="group flex min-w-0 items-center gap-2.5"
+          className="focus-ring group flex min-w-0 items-center gap-2 text-[13px] text-muted transition-colors hover:text-ink"
         >
-          <ArrowLeft className="h-4 w-4 shrink-0 text-zinc-500 transition-colors group-hover:text-zinc-200" />
-          <div className="min-w-0">
-            <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-zinc-600">
-              Course
-            </p>
-            <p className="truncate text-sm font-medium text-zinc-300 transition-colors group-hover:text-zinc-100">
-              {topicPrompt}
-            </p>
-          </div>
+          <ArrowLeft className="h-4 w-4 shrink-0" />
+          <span className="truncate">{topicPrompt}</span>
         </Link>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          <Badge variant={mode === "deep" ? "violet" : "default"}>
-            {mode}
-          </Badge>
+        <div className="ml-auto flex shrink-0 items-center gap-3">
           {position !== null && total !== null && (
-            <span className="hidden text-[11px] tabular-nums text-zinc-500 sm:inline">
-              Lesson {position} of {total}
+            <span className="text-[11px] tabular-nums text-faint">
+              {position}/{total}
             </span>
           )}
           <ThemeToggle />
@@ -96,27 +76,20 @@ export default async function LessonPage({ params }: Params) {
         <CourseHeader
           topicId={topic.id}
           topicPrompt={topic.prompt}
-          mode={topic.mode}
           position={index + 1}
           total={ordered.length}
         />
-        <main className="mx-auto w-full max-w-3xl px-5 py-16">
-          <Card className="p-8 text-center">
-            <BookOpen className="mx-auto h-5 w-5 text-zinc-600" />
-            <h1 className="mt-3 text-lg font-semibold text-zinc-100">
-              Lesson not ready
-            </h1>
-            <p className="mt-2 text-sm text-zinc-400">
-              Status: {lesson.status}.
-            </p>
-            <Link
-              href={`/topics/${topic.id}`}
-              className="mt-5 inline-flex items-center gap-1.5 text-sm text-violet-300 hover:text-violet-200"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Course overview
-            </Link>
-          </Card>
+        <main className="container-page py-16">
+          <EmptyState
+            icon={BookOpen}
+            title="Lesson not ready"
+            description={`Status: ${lesson.status}.`}
+            action={
+              <Link href={`/topics/${topic.id}`} className={button({ variant: "secondary" })}>
+                Course overview
+              </Link>
+            }
+          />
         </main>
       </>
     );
@@ -160,10 +133,7 @@ export default async function LessonPage({ params }: Params) {
           lessons: ordered
             .filter((candidate) => candidate.subtopicId === subtopic.id)
             .map((candidate) =>
-              navLesson(
-                candidate,
-                `${unitIndex + 1}.${candidate.position + 1}`,
-              ),
+              navLesson(candidate, `${unitIndex + 1}.${candidate.position + 1}`),
             ),
         }))
       : [
@@ -177,22 +147,19 @@ export default async function LessonPage({ params }: Params) {
         ];
 
   const done = ordered.filter(completed).length;
-
   const nextReady = next && (next.status === "ready" || next.contentMd);
-  const currentCompleted = completed(lesson);
 
   return (
     <>
       <CourseHeader
         topicId={topic.id}
         topicPrompt={topic.prompt}
-        mode={topic.mode}
         position={index + 1}
         total={ordered.length}
       />
 
-      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-5">
-        <div className="grid gap-8 lg:grid-cols-[230px_minmax(0,1fr)]">
+      <main className="container-wide py-8">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
           <aside className="hidden lg:block">
             <div className="sticky top-20">
               <LessonNav
@@ -205,12 +172,12 @@ export default async function LessonPage({ params }: Params) {
             </div>
           </aside>
 
-          <div className="min-w-0">
-            <details className="mb-5 rounded-xl border border-zinc-800 bg-zinc-950/40 p-3 lg:hidden">
-              <summary className="cursor-pointer text-xs font-medium text-zinc-400">
-                Lessons ({done}/{ordered.length} done)
+          <div className="mx-auto w-full min-w-0 max-w-[40rem]">
+            <details className="mb-6 rounded-lg border border-line bg-surface px-3 py-2.5 lg:hidden">
+              <summary className="cursor-pointer text-[13px] text-muted">
+                Lessons {done}/{ordered.length}
               </summary>
-              <div className="mt-3 border-t border-zinc-900 pt-3">
+              <div className="mt-3 border-t border-line pt-3">
                 <LessonNav
                   topicId={topic.id}
                   units={units}
@@ -223,38 +190,34 @@ export default async function LessonPage({ params }: Params) {
 
             <LessonExperience
               lesson={payload}
-              completed={currentCompleted}
+              completed={completed(lesson)}
             />
 
-            <nav className="mt-12 flex items-center justify-between border-t border-zinc-900 pt-6">
+            <nav className="mt-12 flex items-center justify-between border-t border-line pt-5">
               <Link
                 href={`/topics/${topic.id}`}
-                className="inline-flex items-center gap-1.5 text-sm text-zinc-400 transition-colors hover:text-zinc-100"
+                className="focus-ring inline-flex items-center gap-1.5 text-[13px] text-muted transition-colors hover:text-ink"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Course overview
+                Course
               </Link>
               {nextReady ? (
                 <Link
                   href={`/topics/${topic.id}/lessons/${next.id}`}
-                  className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-violet-500"
+                  className={button({ size: "md" })}
                 >
                   Next lesson
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               ) : next ? (
-                <span className="text-xs text-zinc-600">
-                  Next lesson not ready.
-                </span>
+                <span className="t-small text-faint">Next lesson is still writing.</span>
               ) : quizQuestions.length > 0 ? (
-                <Link
-                  href={`/topics/${topic.id}/quiz`}
-                  className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-violet-500"
-                >
+                <Link href={`/topics/${topic.id}/quiz`} className={button({ size: "md" })}>
                   Final quiz
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               ) : (
-                <span className="text-xs text-zinc-600">End of course</span>
+                <span className="t-small text-faint">Course complete</span>
               )}
             </nav>
           </div>

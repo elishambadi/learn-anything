@@ -5,7 +5,12 @@ import { useRouter } from "next/navigation";
 import { Loader2, RotateCcw } from "lucide-react";
 import type { PublicQuestion } from "@/quiz/serialize";
 import { Button } from "@/ui/components/button";
-import { QuestionCard, isAnswered, type QuestionResult } from "@/ui/question-card";
+import { Progress } from "@/ui/components/progress";
+import {
+  QuestionCard,
+  isAnswered,
+  type QuestionResult,
+} from "@/ui/question-card";
 
 type SubmitResult = {
   score: number;
@@ -34,18 +39,15 @@ export function FinalQuiz({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const answeredCount = useMemo(
+  const answered = useMemo(
     () =>
       questions.filter((question) => isAnswered(question, responses[question.id]))
         .length,
     [questions, responses],
   );
-  const allAnswered = answeredCount === questions.length;
+  const allAnswered = answered === questions.length;
   const resultById = useMemo(
-    () =>
-      new Map(
-        (result?.results ?? []).map((item) => [item.questionId, item]),
-      ),
+    () => new Map((result?.results ?? []).map((item) => [item.questionId, item])),
     [result],
   );
 
@@ -67,16 +69,12 @@ export function FinalQuiz({
         | SubmitResult
         | { error?: string };
       if (!response.ok || !("score" in data)) {
-        throw new Error(
-          ("error" in data && data.error) || "Could not submit the quiz.",
-        );
+        throw new Error(("error" in data && data.error) || "Could not submit.");
       }
       setResult(data);
       router.refresh();
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Could not submit the quiz.",
-      );
+      setError(caught instanceof Error ? caught.message : "Could not submit.");
     } finally {
       setBusy(false);
     }
@@ -96,30 +94,29 @@ export function FinalQuiz({
 
   return (
     <div>
-      {result && (
-        <div className="mb-6 rounded-xl border border-zinc-800 bg-zinc-950/50 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-xs uppercase tracking-widest text-zinc-500">
-                Score
-              </p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums text-zinc-100">
-                {result.score}
-                <span className="text-base font-normal text-zinc-500">
-                  {" "}
-                  / {result.total}
-                </span>
-              </p>
-            </div>
-            <Button variant="secondary" size="sm" onClick={reset}>
-              <RotateCcw className="h-3.5 w-3.5" />
-              Try again
-            </Button>
+      {result ? (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4">
+          <div className="flex items-baseline gap-3">
+            <span className="t-label">Score</span>
+            <span className="text-2xl font-semibold tabular-nums text-ink">
+              {result.score}
+              <span className="text-base font-normal text-faint">
+                {" "}
+                / {result.total}
+              </span>
+            </span>
+            <span className="text-[11px] tabular-nums text-faint">
+              {Math.round((result.score / result.total) * 100)}%
+            </span>
           </div>
+          <Button variant="secondary" size="sm" onClick={reset}>
+            <RotateCcw className="h-3.5 w-3.5" />
+            Try again
+          </Button>
         </div>
-      )}
+      ) : null}
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {questions.map((question, index) => (
           <QuestionCard
             key={question.id}
@@ -133,29 +130,31 @@ export function FinalQuiz({
         ))}
       </div>
 
-      {error && (
-        <p className="mt-4 rounded-lg border border-red-900/60 bg-red-950/30 px-3 py-2 text-sm text-red-300">
-          {error}
-        </p>
-      )}
+      {error && <p className="t-small mt-4 text-danger">{error}</p>}
 
       {!result && (
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Button onClick={submit} disabled={!allAnswered || busy} size="lg">
-            {busy ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Grading…
-              </>
-            ) : (
-              "Submit answers"
-            )}
-          </Button>
-          {!allAnswered && (
-            <span className="text-xs text-zinc-500">
-              {questions.length - answeredCount} left
-            </span>
-          )}
+        <div className="sticky bottom-0 z-20 mt-6 border-t border-line bg-canvas/90 py-3 backdrop-blur">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-[11px] tabular-nums text-faint">
+                {answered}/{questions.length} answered
+              </p>
+              <Progress
+                value={(answered / Math.max(1, questions.length)) * 100}
+                className="mt-1.5 w-40"
+              />
+            </div>
+            <Button onClick={submit} disabled={!allAnswered || busy}>
+              {busy ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Grading
+                </>
+              ) : (
+                "Submit"
+              )}
+            </Button>
+          </div>
         </div>
       )}
     </div>

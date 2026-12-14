@@ -4,226 +4,135 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import {
-  BookOpen,
-  Check,
-  ChevronDown,
-  Clock,
-  Loader2,
-  Target,
-} from "lucide-react";
+import { Check, CheckCircle2, ChevronDown, Loader2 } from "lucide-react";
 import type { PublicLesson } from "@/quiz/serialize";
 import type { LessonSection, SectionVisual } from "@/ai/schemas";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
-import { Card } from "@/ui/components/card";
-import { ConceptGrid } from "@/ui/concept-grid";
 import { cn } from "@/ui/utils";
 
 function wordCount(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-function hash(value: string): number {
-  let result = 0;
-  for (let index = 0; index < value.length; index += 1) {
-    result = (result * 31 + value.charCodeAt(index)) % 997;
-  }
-  return result;
+/** Visual copy is plain text, so markdown backticks would show up literally. */
+function plain(text: string): string {
+  return text.replace(/`/g, "");
 }
 
-function LessonHero({ lesson }: { lesson: PublicLesson }) {
-  const [failed, setFailed] = useState(false);
-  const query = lesson.heroQuery?.trim();
-  const imageUrl = query
-    ? `https://loremflickr.com/1200/480/${encodeURIComponent(query.trim().split(/\s+/).join(","))}?lock=${hash(lesson.id)}`
-    : null;
-  const bodyWords =
-    lesson.sections.length > 0
-      ? lesson.sections.reduce(
-          (total, section) => total + wordCount(section.body_markdown),
-          0,
-        )
-      : wordCount(lesson.contentMarkdown);
-  const minutes = Math.max(2, Math.round(bodyWords / 220));
-
-  return (
-    <div className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
-      {imageUrl && !failed && (
-        <img
-          src={imageUrl}
-          alt=""
-          onError={() => setFailed(true)}
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover opacity-55"
-        />
-      )}
-      <div className="absolute inset-0 lesson-hero-overlay" />
-      <BookOpen className="absolute right-6 top-6 h-24 w-24 text-zinc-100/[0.04]" />
-      <div className="relative flex min-h-[250px] flex-col justify-end p-6 sm:min-h-[300px] sm:p-8">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <Badge variant="violet">Lesson</Badge>
-          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
-            <Clock className="h-3 w-3" />
-            {minutes} min read
-          </span>
-        </div>
-        <h1 className="max-w-2xl text-2xl font-semibold tracking-tight text-zinc-100 sm:text-4xl">
-          {lesson.title}
-        </h1>
-      </div>
-      {imageUrl && !failed && (
-        <a
-          href="https://loremflickr.com/"
-          target="_blank"
-          rel="noreferrer"
-          className="absolute right-3 top-3 rounded-full bg-black/40 px-2 py-1 text-[9px] text-white/50 backdrop-blur hover:text-white/80"
-        >
-          Photo: LoremFlickr
-        </a>
-      )}
-    </div>
-  );
-}
-
-function VisualTable({
-  title,
+function TableVisual({
   columns,
   rows,
 }: {
-  title?: string;
   columns: string[];
   rows: string[][];
 }) {
   return (
-    <div>
-      {title && (
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-widest text-zinc-500">
-          {title}
-        </h2>
-      )}
-      <div className="overflow-x-auto rounded-xl border border-zinc-800">
-        <table className="w-full min-w-[560px] border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-b border-zinc-800 bg-zinc-900/70">
-              {columns.map((column) => (
-                <th
-                  key={column}
-                  className="px-4 py-3 text-[11px] font-medium uppercase tracking-wider text-zinc-400"
+    <div className="overflow-x-auto rounded-lg border border-line">
+      <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+        <thead>
+          <tr className="border-b border-line">
+            {columns.map((column) => (
+              <th
+                key={column}
+                className="px-3.5 py-2.5 text-[11px] font-medium uppercase tracking-wide text-faint"
+              >
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rowIndex) => (
+            <tr
+              key={`${rowIndex}-${row.join("-")}`}
+              className="border-b border-line last:border-0"
+            >
+              {row.map((cell, cellIndex) => (
+                <td
+                  key={`${cellIndex}-${cell}`}
+                  className={cn(
+                    "px-3.5 py-2.5 align-top text-[13px] leading-relaxed",
+                    cellIndex === 0 ? "text-ink" : "text-muted",
+                  )}
                 >
-                  {column}
-                </th>
+                  {plain(cell)}
+                </td>
               ))}
             </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, rowIndex) => (
-              <tr
-                key={`${rowIndex}-${row.join("-")}`}
-                className="border-b border-zinc-900 last:border-0"
-              >
-                {row.map((cell, cellIndex) => (
-                  <td
-                    key={`${cellIndex}-${cell}`}
-                    className={cn(
-                      "px-4 py-3 align-top text-xs leading-relaxed",
-                      cellIndex === 0
-                        ? "font-medium text-zinc-200"
-                        : "text-zinc-400",
-                    )}
-                  >
-                    {cell}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
-function CodeBlock({ language, code }: { language: string; code: string }) {
-  return (
-    <div className="overflow-hidden rounded-lg border border-zinc-800 bg-[var(--code-bg)]">
-      <div className="flex items-center justify-between border-b border-zinc-800 px-3 py-1.5">
-        <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-          {language}
-        </span>
-      </div>
-      <pre className="overflow-x-auto p-3 text-xs leading-relaxed text-zinc-300">
-        <code>{code}</code>
-      </pre>
-    </div>
-  );
-}
-
-function VisualCards({
+function StepsVisual({
   items,
   numbered,
-  columns,
 }: {
   items: Array<{ title: string; text: string }>;
   numbered?: boolean;
-  columns?: boolean;
 }) {
-  return (
-    <div className={cn("grid gap-3", columns && "sm:grid-cols-2")}>
-      {items.map((item, index) => (
-        <div
-          key={`${item.title}-${index}`}
-          className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-4"
-        >
-          <div className="mb-2 flex items-baseline gap-2">
-            {numbered && (
-              <span className="font-mono text-[11px] text-violet-400">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-            )}
-            <h3 className="text-sm font-semibold text-zinc-100">
-              {item.title}
-            </h3>
+  if (!numbered) {
+    return (
+      <div className="grid gap-3 sm:grid-cols-2">
+        {items.map((item, index) => (
+          <div
+            key={`${item.title}-${index}`}
+            className="border-l-2 border-accent-line pl-3"
+          >
+            <p className="text-sm font-medium text-ink">{plain(item.title)}</p>
+            <p className="t-small mt-0.5">{plain(item.text)}</p>
           </div>
-          <p className="text-xs leading-relaxed text-zinc-400">{item.text}</p>
-        </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <ol className="space-y-3">
+      {items.map((item, index) => (
+        <li key={`${item.title}-${index}`} className="flex gap-3">
+          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[10px] font-medium text-accent">
+            {index + 1}
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-ink">{plain(item.title)}</p>
+            <p className="t-small mt-0.5">{plain(item.text)}</p>
+          </div>
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }
 
-function TabsVisual({
-  items,
-}: {
-  items: Array<{ title: string; text: string }>;
-}) {
+function TabsVisual({ items }: { items: Array<{ title: string; text: string }> }) {
   const [active, setActive] = useState(0);
   const current = items[active] ?? items[0];
   if (!current) return null;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-zinc-800">
-      <div className="flex flex-wrap gap-1 border-b border-zinc-800 bg-zinc-900/40 p-1.5">
+    <div>
+      <div className="flex flex-wrap gap-1 border-b border-line">
         {items.map((item, index) => (
           <button
             key={item.title}
             type="button"
             onClick={() => setActive(index)}
-            className={cn(
-              "rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors",
-              index === active
-                ? "bg-zinc-800 text-zinc-100"
-                : "text-zinc-400 hover:text-zinc-200",
-            )}
             aria-pressed={index === active}
+            className={cn(
+              "focus-ring -mb-px border-b-2 px-3 py-2 text-[13px] transition-colors",
+              index === active
+                ? "border-accent text-ink"
+                : "border-transparent text-muted hover:text-ink",
+            )}
           >
-            {item.title}
+            {plain(item.title)}
           </button>
         ))}
       </div>
-      <p className="p-4 text-xs leading-relaxed text-zinc-400">
-        {current.text}
-      </p>
+      <p className="t-small pt-3">{plain(current.text)}</p>
     </div>
   );
 }
@@ -234,19 +143,14 @@ function AccordionVisual({
   items: Array<{ title: string; text: string }>;
 }) {
   return (
-    <div className="space-y-2">
+    <div className="divide-y divide-line border-y border-line">
       {items.map((item) => (
-        <details
-          key={item.title}
-          className="group rounded-lg border border-zinc-800 bg-zinc-950/40"
-        >
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-zinc-200">
-            {item.title}
-            <ChevronDown className="h-4 w-4 shrink-0 text-zinc-500 transition-transform group-open:rotate-180" />
+        <details key={item.title} className="group">
+          <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-3 py-3 text-sm font-medium text-ink">
+            {plain(item.title)}
+            <ChevronDown className="h-4 w-4 shrink-0 text-faint transition-transform group-open:rotate-180" />
           </summary>
-          <p className="border-t border-zinc-900 px-4 py-3 text-xs leading-relaxed text-zinc-400">
-            {item.text}
-          </p>
+          <p className="t-small pb-3">{plain(item.text)}</p>
         </details>
       ))}
     </div>
@@ -257,23 +161,38 @@ function BulletsVisual({ items }: { items: string[] }) {
   return (
     <ul className="space-y-2">
       {items.map((item) => (
-        <li key={item} className="flex gap-2 text-sm text-zinc-300">
-          <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-violet-400" />
-          <span>{item}</span>
+        <li key={item} className="flex gap-2.5 text-[13px] leading-relaxed text-muted">
+          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+          <span>{plain(item)}</span>
         </li>
       ))}
     </ul>
   );
 }
 
+function CodeBlock({ language, code }: { language: string; code: string }) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="border-b border-line px-3 py-1.5">
+        <span className="font-mono text-[10px] uppercase tracking-wide text-faint">
+          {language}
+        </span>
+      </div>
+      <pre className="overflow-x-auto p-3 text-[12px] leading-relaxed text-muted">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+}
+
 function SectionVisualBlock({ visual }: { visual: SectionVisual }) {
   switch (visual.kind) {
     case "table":
-      return <VisualTable columns={visual.columns} rows={visual.rows} />;
+      return <TableVisual columns={visual.columns} rows={visual.rows} />;
     case "steps":
-      return <VisualCards items={visual.items} numbered columns />;
+      return <StepsVisual items={visual.items} numbered />;
     case "roles":
-      return <VisualCards items={visual.items} columns />;
+      return <StepsVisual items={visual.items} />;
     case "accordion":
       return <AccordionVisual items={visual.items} />;
     case "tabs":
@@ -289,11 +208,9 @@ function SectionVisualBlock({ visual }: { visual: SectionVisual }) {
 
 function SectionBlock({ section }: { section: LessonSection }) {
   return (
-    <section className="mt-9">
-      <h2 className="mb-3 text-sm font-medium uppercase tracking-widest text-zinc-500">
-        {section.heading}
-      </h2>
-      <div className="lesson-prose !text-[15px] [&_p]:my-2">
+    <section className="mt-8">
+      <h2 className="t-heading mb-2">{section.heading}</h2>
+      <div className="lesson-prose">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>
           {section.body_markdown}
         </ReactMarkdown>
@@ -317,6 +234,15 @@ export function LessonExperience({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const bodyWords =
+    lesson.sections.length > 0
+      ? lesson.sections.reduce(
+          (total, section) => total + wordCount(section.body_markdown),
+          0,
+        )
+      : wordCount(lesson.contentMarkdown);
+  const minutes = Math.max(2, Math.round(bodyWords / 220));
+
   async function markComplete() {
     if (done || busy) return;
     setBusy(true);
@@ -325,73 +251,69 @@ export function LessonExperience({
       const response = await fetch(`/api/lessons/${lesson.id}/complete`, {
         method: "POST",
       });
-      if (!response.ok) throw new Error("Could not mark the lesson complete.");
+      if (!response.ok) throw new Error("Could not save.");
       setDone(true);
       router.refresh();
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Could not mark the lesson complete.",
-      );
+      setError(caught instanceof Error ? caught.message : "Could not save.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div>
-      <LessonHero lesson={lesson} />
+    <article>
+      <header>
+        <p className="t-label">{minutes} min read</p>
+        <h1 className="t-title mt-2 text-balance">{lesson.title}</h1>
+        {lesson.promise && (
+          <p className="t-body mt-3 max-w-prose">{lesson.promise}</p>
+        )}
+      </header>
 
       {lesson.objectives.length > 0 && (
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <ul className="mt-6 space-y-1.5 border-l border-line pl-4">
           {lesson.objectives.map((objective) => (
-            <div
-              key={objective}
-              className="flex gap-2 rounded-lg border border-zinc-900 bg-zinc-950/30 px-3 py-2 text-xs leading-relaxed text-zinc-400"
-            >
-              <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-500" />
+            <li key={objective} className="t-small">
               {objective}
-            </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {lesson.coreConcepts.length > 0 && (
+        <div className="mt-6 flex flex-wrap gap-1.5">
+          {lesson.coreConcepts.map((concept) => (
+            <Badge key={concept.id} tone="neutral">
+              {concept.title}
+            </Badge>
           ))}
         </div>
       )}
 
-      <ConceptGrid
-        concepts={lesson.coreConcepts}
-        courseConcepts={lesson.courseConcepts}
-        title="Core concepts"
-      />
-
-      {lesson.sections.length > 0 ? (
-        lesson.sections.map((section, index) => (
-          <SectionBlock
-            key={`${section.heading}-${index}`}
-            section={section}
-          />
-        ))
-      ) : (
-        <>
-          {lesson.contentMarkdown && (
-            <article className="lesson-prose mt-9">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {lesson.contentMarkdown}
-              </ReactMarkdown>
-            </article>
-          )}
-        </>
-      )}
+      <div className="mt-4">
+        {lesson.sections.length > 0 ? (
+          lesson.sections.map((section, index) => (
+            <SectionBlock key={`${section.heading}-${index}`} section={section} />
+          ))
+        ) : (
+          <div className="lesson-prose mt-8">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {lesson.contentMarkdown}
+            </ReactMarkdown>
+          </div>
+        )}
+      </div>
 
       {lesson.assignment && (
-        <Card className="mt-9 p-5">
-          <Badge variant="amber">Assignment</Badge>
-          <p className="mt-3 text-sm leading-relaxed text-zinc-300">
-            {lesson.assignment}
-          </p>
-        </Card>
+        <div className="mt-10 rounded-xl border border-line bg-surface p-4">
+          <p className="t-label">Try this</p>
+          <p className="t-small mt-1.5 text-ink">{lesson.assignment}</p>
+        </div>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center gap-2">
+      <div className="mt-8 flex flex-wrap items-center gap-3">
         <Button
-          type="button"
           variant="secondary"
           onClick={markComplete}
           disabled={done || busy}
@@ -399,16 +321,19 @@ export function LessonExperience({
           {busy ? (
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Saving…
+              Saving
             </>
           ) : done ? (
-            "Completed"
+            <>
+              <CheckCircle2 className="h-3.5 w-3.5 text-ok" />
+              Completed
+            </>
           ) : (
             "Mark complete"
           )}
         </Button>
-        {error && <span className="text-xs text-red-400">{error}</span>}
+        {error && <span className="t-small text-danger">{error}</span>}
       </div>
-    </div>
+    </article>
   );
 }

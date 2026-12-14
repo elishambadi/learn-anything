@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Circle, Loader2, X } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Progress } from "@/ui/components/progress";
 import { cn } from "@/ui/utils";
 
@@ -27,31 +27,14 @@ type ProgressPayload = {
   }>;
 };
 
-const STAGE_LABEL: Record<ProgressPayload["stage"], string> = {
+const STAGE: Record<ProgressPayload["stage"], string> = {
   queued: "Queued",
-  analyze: "Analyzing",
-  decompose: "Decomposing",
-  outline: "Outlining",
+  analyze: "Reading the topic",
+  decompose: "Planning sections",
+  outline: "Outlining lessons",
   lessons: "Writing lessons",
   done: "Done",
 };
-
-function LessonTick({
-  status,
-}: {
-  status: ProgressPayload["lessonStates"][number]["status"];
-}) {
-  if (status === "ready") {
-    return <Check className="h-3.5 w-3.5 text-emerald-400" />;
-  }
-  if (status === "failed") {
-    return <X className="h-3.5 w-3.5 text-red-400" />;
-  }
-  if (status === "generating") {
-    return <Loader2 className="h-3.5 w-3.5 animate-spin text-violet-400" />;
-  }
-  return <Circle className="h-3.5 w-3.5 text-zinc-600" />;
-}
 
 export function ProgressPanel({
   topicId,
@@ -106,15 +89,15 @@ export function ProgressPanel({
       : 0;
 
   return (
-    <div className="rounded-xl border border-violet-900/40 bg-violet-950/10 p-5">
+    <div className="rounded-xl border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-medium text-violet-200">
-          <Loader2 className="h-4 w-4 animate-spin text-violet-400" />
-          {STAGE_LABEL[progress.stage]}
+        <div className="flex items-center gap-2 text-[13px] text-ink">
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
+          {STAGE[progress.stage]}
         </div>
-        <span className="text-xs text-zinc-500">
+        <span className="text-[11px] tabular-nums text-faint">
           {progress.lessons.total > 0
-            ? `${progress.lessons.done}/${progress.lessons.total} lessons`
+            ? `${progress.lessons.done}/${progress.lessons.total}`
             : "preparing"}
         </span>
       </div>
@@ -126,22 +109,22 @@ export function ProgressPanel({
       />
 
       {progress.lessonStates.length > 0 && (
-        <div className="mt-4 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+        <div className="mt-3 flex flex-wrap gap-1">
           {progress.lessonStates.map((lesson) => (
-            <div
+            <span
               key={lesson.id}
+              title={`${lesson.title} · ${lesson.status}`}
               className={cn(
-                "flex items-center gap-2 text-xs",
+                "h-1.5 w-5 rounded-full",
                 lesson.status === "ready"
-                  ? "text-zinc-300"
+                  ? "bg-ok"
                   : lesson.status === "failed"
-                    ? "text-red-300/80"
-                    : "text-zinc-500",
+                    ? "bg-danger"
+                    : lesson.status === "generating"
+                      ? "animate-pulse bg-accent"
+                      : "bg-line",
               )}
-            >
-              <LessonTick status={lesson.status} />
-              <span className="truncate">{lesson.title}</span>
-            </div>
+            />
           ))}
         </div>
       )}
