@@ -10,6 +10,10 @@ export function formatAnalysis(analysis: AnalyzeResult): string {
     ...(analysis.concepts ?? []).map(
       (concept) => `- ${concept.id} — ${concept.title}: ${concept.description}`,
     ),
+    "Notable people in this field (every lesson draws on at least one):",
+    ...(analysis.notable_people ?? []).map(
+      (person) => `- ${person.name} — ${person.contribution}`,
+    ),
     `Suggested normal-mode lesson count: ${analysis.suggested_lesson_count}`,
   ].join("\n");
 }

@@ -275,6 +275,63 @@ export const events = sqliteTable(
 );
 
 export type EventRow = typeof events.$inferSelect;
+/**
+ * Single local learner. The app has no accounts, so the profile is one row
+ * with a stable id; badges are issued to it.
+ */
+export const profiles = sqliteTable("profiles", {
+  id: text("id").primaryKey(),
+  displayName: text("display_name").notNull(),
+  email: text("email"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(now),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(now),
+});
+
+/**
+ * One row per earned Open Badges 2.0 assertion. Fields are snapshotted at
+ * issue time so the assertion JSON stays stable if the course changes.
+ */
+export const badgeAwards = sqliteTable(
+  "badge_awards",
+  {
+    id: text("id").primaryKey(),
+    topicId: text("topic_id")
+      .notNull()
+      .references(() => topics.id, { onDelete: "cascade" }),
+    attemptId: text("attempt_id")
+      .notNull()
+      .references(() => quizAttempts.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description").notNull(),
+    criteria: text("criteria").notNull(),
+    score: integer("score").notNull(),
+    total: integer("total").notNull(),
+    recipientType: text("recipient_type", {
+      enum: ["email", "url"],
+    }).notNull(),
+    recipientIdentity: text("recipient_identity").notNull(),
+    recipientSalt: text("recipient_salt"),
+    recipientHashed: integer("recipient_hashed", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    issuedAt: integer("issued_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(now),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    index("badge_awards_topic_idx").on(table.topicId),
+    index("badge_awards_issued_idx").on(table.issuedAt),
+  ],
+);
+
+export type ProfileRow = typeof profiles.$inferSelect;
+export type BadgeAwardRow = typeof badgeAwards.$inferSelect;
+
 export type TopicRow = typeof topics.$inferSelect;
 export type SubtopicRow = typeof subtopics.$inferSelect;
 export type LessonRow = typeof lessons.$inferSelect;

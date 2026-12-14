@@ -211,7 +211,10 @@ export function isSoftLintError(error: string): boolean {
 export function isGroundingLintError(error: string): boolean {
   return (
     error.includes("is not stated in the lesson text") ||
-    error.includes("do not appear in the lesson text in the correct sequence")
+    error.includes("do not appear in the lesson text in the correct sequence") ||
+    error.includes("named example from the course") ||
+    error.includes("stems must not use negations") ||
+    error.includes('must not include "all/none of the above"')
   );
 }
 
@@ -381,7 +384,19 @@ export type LintContext = {
   hasSequence: boolean;
   objectives: string[];
   concepts: CoreConcept[];
+  /** Real people named in the course analysis; each lesson uses at least one. */
+  notablePeople?: string[];
 };
+
+function mentionsAnyPerson(text: string, names: string[]): boolean {
+  const content = new Set(words(text));
+  return names.some((name) => {
+    const parts = normalise(name)
+      .split(" ")
+      .filter((part) => part.length > 3);
+    return parts.some((part) => content.has(part));
+  });
+}
 
 export function resolveFocusConcepts(
   focusConceptIds: string[],
@@ -558,6 +573,18 @@ export function lintLesson(
     lesson,
     resolveFocusConcepts(lesson.focus_concept_ids, context.concepts),
   );
+
+  const notablePeople = context.notablePeople ?? [];
+  if (
+    notablePeople.length > 0 &&
+    !mentionsAnyPerson(fullText, notablePeople)
+  ) {
+    errors.push(
+      `Add one named example from the course's notable people (${notablePeople
+        .slice(0, 3)
+        .join(", ")}).`,
+    );
+  }
   if (!CONSEQUENCE.test(fullText)) {
     errors.push(
       "Style: add one sentence that says what goes wrong if the learner ignores this idea.",

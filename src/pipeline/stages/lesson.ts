@@ -87,6 +87,9 @@ export async function generateLesson(input: {
         hasSequence: input.lesson.hasSequence,
         objectives,
         concepts: input.analysis.concepts ?? [],
+        notablePeople: (input.analysis.notable_people ?? []).map(
+          (person) => person.name,
+        ),
       });
       const soft = problems.filter(isSoftLintError);
       if (soft.length > 0) {

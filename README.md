@@ -166,7 +166,11 @@ are logged, but do not sink an otherwise valid lesson.
 concepts. The topic page shows the full set; the lesson page shows the focused
 subset with "concept X of Y" labels.
 
-**The lesson is a five-minute teaching page, not a quiz.** `lesson.v7` returns a
+****Courses name real people.** The analysis picks 3-5 widely known practitioners
+and thinkers (mixing famous figures with the field's theorists), and every
+lesson must use at least one by name, without invented quotations.
+
+The lesson is a five-minute teaching page, not a quiz.** `lesson.v7` returns a
 one-sentence promise, 1-3 focused course concepts, 2-3 teaching sections, and
 one small assignment. Real-world usage and "when not to use it" boundaries are
 woven into the section bodies; there is no separate real-world or closing block.
@@ -231,7 +235,26 @@ the later requests.
 | POST | `/api/lessons/:id/complete` | mark a lesson complete |
 | POST | `/api/lessons/:id/attempts` | legacy per-lesson attempt endpoint |
 | GET | `/api/topics/:id/quiz` | final quiz questions (no answers) |
-| POST | `/api/topics/:id/quiz/attempts` | grade and save the final quiz |
+| POST | `/api/topics/:id/quiz/attempts` | grade, save, and issue a badge at 80% |
+| GET | `/api/badges/issuer` | Open Badges 2.0 issuer profile |
+| GET | `/api/badges/classes/:topicId` | badge class for a course |
+| GET | `/api/badges/classes/:topicId/image` | SVG badge image |
+| GET | `/api/badges/assertions/:id` | hosted assertion (recipient, evidence, expiry) |
+| GET/POST | `/api/profile` | the single local learner (name, optional email) |
+
+## Badges
+
+Passing a final quiz with **80% or more** issues an Open Badges 2.0 assertion,
+valid for one year. Badges appear on `/profile`, have a printable certificate at
+`/badges/:id`, and resolve as hosted JSON:
+
+- Issuer, badge class, and assertion are separate dereferenceable URLs.
+- The recipient is the profile URL, or a salted SHA-256 hash of the email when
+  one is set, so no address is exposed.
+- The assertion snapshots the course name, criteria, score, and dates, so later
+  course changes cannot rewrite an earned badge.
+- Retaking a quiz never downgrades an active badge; only an expired badge can be
+  replaced.
 
 ## Verification
 

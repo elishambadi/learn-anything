@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import {
   AlertTriangle,
   ArrowRight,
+  Award,
   BookOpen,
   Check,
   ChevronDown,
@@ -17,6 +18,7 @@ import {
   getTopic,
 } from "@/db/queries";
 import { parseAnalysis, topicProgress } from "@/api/topic-view";
+import { getActiveAwardForTopic } from "@/badges/award";
 import type { LessonRow } from "@/db/schema";
 import { Badge } from "@/ui/components/badge";
 import { button } from "@/ui/components/button";
@@ -107,6 +109,7 @@ export default async function TopicPage({ params }: Params) {
   const progress = topicProgress(topic);
   const analysis = parseAnalysis(topic);
   const quizQuestions = getFinalQuizQuestions(id);
+  const award = getActiveAwardForTopic(id);
   const active = topic.status === "queued" || topic.status === "generating";
   const needsRetry = topic.status === "partial" || topic.status === "failed";
 
@@ -198,6 +201,15 @@ export default async function TopicPage({ params }: Params) {
             <span className="text-faint">{quizQuestions.length}</span>
           </Link>
         )}
+        {award && (
+          <Link
+            href={`/badges/${award.id}`}
+            className={button({ variant: "ghost", size: "lg" })}
+          >
+            <Award className="h-4 w-4 text-ok" />
+            Badge
+          </Link>
+        )}
       </div>
 
       {analysis && (analysis.summary || analysis.objectives.length > 0) && (
@@ -228,6 +240,18 @@ export default async function TopicPage({ params }: Params) {
                   </li>
                 ))}
               </ul>
+            )}
+            {analysis.notable_people.length > 0 && (
+              <div className="mt-5">
+                <p className="t-label mb-1.5">People</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {analysis.notable_people.map((person) => (
+                    <Badge key={person.name} tone="neutral" title={person.contribution}>
+                      {person.name}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
             )}
             {analysis.concepts.length > 0 && (
               <div className="mt-5">

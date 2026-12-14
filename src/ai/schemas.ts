@@ -151,6 +151,20 @@ export const coreConceptSchema = z.object({
 });
 export type CoreConcept = z.infer<typeof coreConceptSchema>;
 
+export const notablePersonSchema = z.object({
+  name: z
+    .string()
+    .min(2)
+    .max(80)
+    .describe("A real, widely known person in this field, e.g. 'Barack Obama'."),
+  contribution: z
+    .string()
+    .min(10)
+    .max(200)
+    .describe("One sentence on what they did or argued in this field."),
+});
+export type NotablePerson = z.infer<typeof notablePersonSchema>;
+
 export const analyzeSchema = z.object({
   summary: z
     .string()
@@ -173,6 +187,13 @@ export const analyzeSchema = z.object({
     .default([])
     .describe(
       "3-6 core concepts for the WHOLE course. These are the spine every lesson builds on, not per-lesson ideas.",
+    ),
+  notable_people: z
+    .array(notablePersonSchema)
+    .max(5)
+    .default([])
+    .describe(
+      "Three to five real, widely known practitioners or thinkers in this field. Every lesson should draw on at least one.",
     ),
   suggested_lesson_count: z
     .number()

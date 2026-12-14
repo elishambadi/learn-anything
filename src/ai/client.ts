@@ -135,8 +135,12 @@ function retryableStatus(status: number | undefined): boolean {
 
 export function isRetryable(error: unknown): boolean {
   if (error instanceof StructuredOutputError) return false;
-  if (error instanceof Anthropic.APIError) return retryableStatus(error.status);
-  // Network / connection failures surface as plain Errors.
+  if (error instanceof Anthropic.APIError) {
+    if (retryableStatus(error.status)) return true;
+    // Connection failures carry no status; let the message check below decide
+    // instead of returning false here.
+    if (error.status !== undefined) return false;
+  }
   if (error instanceof Error) {
     // "Request timed out." is how the SDK words APIConnectionTimeoutError, so
     // /timeout/ alone misses the most common transient failure.

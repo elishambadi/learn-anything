@@ -16,6 +16,7 @@ const valid = lessonSchema.parse(fixture) as LessonResult;
 
 const context = {
   hasSequence: true,
+  notablePeople: [] as string[],
   objectives: [
     "Explain what photosynthesis produces",
     "Describe the light reactions",
@@ -191,6 +192,29 @@ describe("lintLesson", () => {
     expect(
       isShapeLintError(
         'Q4 (order): item "First step" is not stated in the lesson text.',
+      ),
+    ).toBe(false);
+  });
+
+  it("requires a named person when the course lists notable people", () => {
+    const withPeople = { ...context, notablePeople: ["Barack Obama"] };
+    const missing = lintLesson(valid, withPeople);
+    expect(
+      missing.some((error) => error.includes("named example from the course")),
+    ).toBe(true);
+    expect(
+      isGroundingLintError(
+        "Add one named example from the course's notable people (Barack Obama).",
+      ),
+    ).toBe(true);
+
+    const withName: LessonResult = {
+      ...valid,
+      promise: `${valid.promise} Obama showed the same pattern.`,
+    };
+    expect(
+      lintLesson(withName, withPeople).some((error) =>
+        error.includes("named example from the course"),
       ),
     ).toBe(false);
   });

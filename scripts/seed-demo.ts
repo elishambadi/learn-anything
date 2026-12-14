@@ -57,6 +57,23 @@ const analysis = {
     "Choose between a task, a stateful process, and pub/sub",
   ],
   concepts: courseConcepts,
+  notable_people: [
+    {
+      name: "Martin Fowler",
+      contribution:
+        "Popularised event-driven integration and described the patterns teams reuse.",
+    },
+    {
+      name: "Gregor Hohpe",
+      contribution:
+        "Co-authored Enterprise Integration Patterns, the shared vocabulary for messaging systems.",
+    },
+    {
+      name: "Jay Kreps",
+      contribution:
+        "Built Kafka and argued for the log as the backbone of event-driven systems.",
+    },
+  ],
   suggested_lesson_count: 4,
 };
 

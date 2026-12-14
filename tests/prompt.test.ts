@@ -20,6 +20,12 @@ const analysis: AnalyzeResult = {
       icon: "zap",
     },
   ],
+  notable_people: [
+    {
+      name: "Martin Fowler",
+      contribution: "Popularised event-driven integration patterns.",
+    },
+  ],
   suggested_lesson_count: 5,
 };
 

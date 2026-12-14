@@ -58,6 +58,16 @@ describe("normalizeLessonDraft", () => {
     expect(code).toBe('{"event": "user_registered"}');
   });
 
+  it("truncates extra focus concepts instead of failing the lesson", () => {
+    const draft = {
+      ...fixture,
+      focus_concept_ids: ["a", "b", "c", "d", "e"],
+    };
+    expect(() => lessonSchema.parse(draft)).toThrow();
+    const normalized = lessonSchema.parse(normalizeLessonDraft(draft));
+    expect(normalized.focus_concept_ids).toHaveLength(3);
+  });
+
   it("passes non-objects through untouched", () => {
     expect(normalizeLessonDraft(null)).toBeNull();
     expect(normalizeLessonDraft("nope")).toBe("nope");

@@ -34,6 +34,13 @@ export function normalizeLessonDraft(raw: unknown): unknown {
     normalized[key] = parseIfJsonString(normalized[key]);
   }
 
+  if (
+    Array.isArray(normalized.focus_concept_ids) &&
+    normalized.focus_concept_ids.length > 3
+  ) {
+    normalized.focus_concept_ids = normalized.focus_concept_ids.slice(0, 3);
+  }
+
   if (Array.isArray(normalized.sections)) {
     normalized.sections = normalized.sections.map((section) => {
       const record = asRecord(section);

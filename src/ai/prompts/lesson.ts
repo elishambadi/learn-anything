@@ -9,7 +9,7 @@ import {
   type OutlineUnit,
 } from "./context";
 
-export const LESSON_VERSION = "lesson.v7";
+export const LESSON_VERSION = "lesson.v9";
 
 const SYSTEM = `You are an expert teacher who explains one small idea clearly. A lesson is a three-to-five-minute teaching page, not an article and not a quiz.
 
@@ -56,6 +56,12 @@ SECTIONS AND VISUALS
 WORD BUDGET (hard)
 ${wordBudgetLine()}
 
+NAMED EXAMPLES (hard)
+- Every lesson must include at least one concrete example from a real, named person in the course's notable-people list.
+- Use the person to make the idea concrete: what they built, decided, argued, or got wrong.
+- Describe what they did or argued. Never invent a quotation or an attribution, and never turn the lesson into a biography.
+- One named example is the minimum. Use a second only when it teaches something the first does not.
+
 TEACHING RULES
 - Open with a limitation or cost of the naive approach, then give the better pattern.
 - Prefer one concrete example over a survey.
@@ -80,7 +86,7 @@ QUIZ RULES (final course quiz, not this page)
 Before you return, run this self-check and fix anything that fails:
 1. There are 2-3 sections, and at least one table with matching row and column counts.
 2. No two consecutive sections use the same visual kind.
-3. A concrete real-world example and a boundary are woven into the teaching.
+3. A concrete real-world example and a boundary are woven into the teaching, including one named person from the notable-people list.
 4. Body prose is ${LIMITS.bodyWords.min}-${LIMITS.bodyWords.max} words across all sections, and the whole lesson is ${LIMITS.lessonWords.min}-${LIMITS.lessonWords.max} words.
 5. There is one small assignment.
 6. Questions are 4-6, use at least two types, and every correct option and order item appears verbatim in the lesson text.
@@ -126,8 +132,20 @@ export function buildLessonPrompt(input: LessonPromptInput): {
     .map((concept) => concept.id)
     .join(", ");
 
+  const people = (input.analysis.notable_people ?? []).map(
+    (person) => person.name,
+  );
+
   const user = [
     `Write lesson ${input.lessonIndex + 1} of ${input.lessonCount}: ${input.title}`,
+    "",
+    ...(people.length > 0
+      ? [
+          `Name at least one of these people in the lesson: ${people.join(", ")}.`,
+          "Use the exact name, describe what they actually did or argued, and never invent a quotation.",
+          "",
+        ]
+      : []),
     "",
     "Objectives for this lesson:",
     ...input.objectives.map((objective) => `- ${objective}`),

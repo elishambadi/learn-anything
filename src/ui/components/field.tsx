@@ -25,6 +25,21 @@ export function Field({
   );
 }
 
+export function Input({
+  className,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      className={cn(
+        "focus-ring h-9 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-faint focus-visible:border-line-strong",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 export function Textarea({
   className,
   ...props

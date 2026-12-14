@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpen } from "lucide-react";
+import { ArrowUpRight, BookOpen, User } from "lucide-react";
 import { listTopics } from "@/db/queries";
 import { CreateTopicForm } from "@/ui/create-topic-form";
 import { ThemeToggle } from "@/ui/theme-toggle";
@@ -28,7 +28,16 @@ export default function HomePage() {
           <BookOpen className="h-4 w-4 text-accent" />
           <h1 className="t-title">Learn Anything</h1>
         </div>
-        <ThemeToggle />
+        <div className="flex items-center gap-1">
+          <Link
+            href="/profile"
+            className="focus-ring inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] text-muted transition-colors hover:bg-raised hover:text-ink"
+          >
+            <User className="h-4 w-4" />
+            Profile
+          </Link>
+          <ThemeToggle />
+        </div>
       </header>
 
       <CreateTopicForm />

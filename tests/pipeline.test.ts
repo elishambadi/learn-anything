@@ -344,8 +344,16 @@ describe("pipeline", () => {
   });
 
   it("retries connection timeouts but never schema failures", async () => {
+    const Anthropic = (await import("@anthropic-ai/sdk")).default;
     const { isRetryable, StructuredOutputError } = await import("@/ai/client");
     expect(isRetryable(new Error("Request timed out."))).toBe(true);
+    expect(
+      isRetryable(
+        new Anthropic.APIConnectionTimeoutError({
+          message: "Request timed out.",
+        }),
+      ),
+    ).toBe(true);
     expect(isRetryable(new Error("fetch failed"))).toBe(true);
     expect(isRetryable(new StructuredOutputError("schema mismatch"))).toBe(
       false,

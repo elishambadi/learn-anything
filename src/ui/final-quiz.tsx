@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, RotateCcw } from "lucide-react";
+import { Award, Loader2, RotateCcw } from "lucide-react";
 import type { PublicQuestion } from "@/quiz/serialize";
-import { Button } from "@/ui/components/button";
+import { Button, button } from "@/ui/components/button";
 import { Progress } from "@/ui/components/progress";
 import {
   QuestionCard,
@@ -16,6 +17,7 @@ type SubmitResult = {
   score: number;
   total: number;
   results: QuestionResult[];
+  badge?: { id: string; expiresAt: string } | null;
 };
 
 export function FinalQuiz({
@@ -94,6 +96,27 @@ export function FinalQuiz({
 
   return (
     <div>
+      {result?.badge && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-accent-line bg-accent-soft p-4">
+          <Award className="h-4 w-4 shrink-0 text-accent" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-ink">Badge earned</p>
+            <p className="t-small">
+              Valid until{" "}
+              {new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(
+                new Date(result.badge.expiresAt),
+              )}
+            </p>
+          </div>
+          <Link
+            href={`/badges/${result.badge.id}`}
+            className={button({ variant: "secondary", size: "sm" })}
+          >
+            View badge
+          </Link>
+        </div>
+      )}
+
       {result ? (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4">
           <div className="flex items-baseline gap-3">

@@ -9,6 +9,8 @@ import {
 } from "@/db/queries";
 import { grade } from "@/quiz/grade";
 import { jsonError } from "@/api/http";
+import { baseUrlFromRequest } from "@/api/base-url";
+import { awardBadge } from "@/badges/award";
 
 export const dynamic = "force-dynamic";
 
@@ -80,11 +82,27 @@ export async function POST(request: Request, context: Context) {
     }
   });
 
+  let badge: { id: string; expiresAt: Date } | null = null;
+  try {
+    const award = awardBadge({
+      topicId: id,
+      attemptId,
+      score,
+      total: items.length,
+      baseUrl: baseUrlFromRequest(request),
+    });
+    badge = award ? { id: award.id, expiresAt: award.expiresAt } : null;
+  } catch (error) {
+    // A badge is a bonus; a failed issue must never lose a graded attempt.
+    console.warn("Badge issue failed", error);
+  }
+
   return NextResponse.json(
     {
       attemptId,
       score,
       total: items.length,
+      badge,
       results: graded.map((result) => ({
         questionId: result.question.id,
         isCorrect: result.isCorrect,
